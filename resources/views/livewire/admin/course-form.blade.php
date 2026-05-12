@@ -1,372 +1,683 @@
 <div>
-    <div class="mb-6 border-b border-gray-200 bg-white rounded-t-lg px-4 pt-4 shadow-sm">
+    {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- TABS                                                   --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
+    <div class="mb-6 border-b border-gray-200 bg-white rounded-t-lg
+                px-4 pt-4 shadow-sm">
         <nav class="-mb-px flex space-x-8">
             <button wire:click="$set('activeTab', 'info')"
-                class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none
-                {{ $activeTab === 'info' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm
+                           transition-colors focus:outline-none
+                           {{ $activeTab === 'info'
+                               ? 'border-indigo-500 text-indigo-600'
+                               : 'border-transparent text-gray-500 hover:text-gray-700
+                                  hover:border-gray-300' }}">
                 <i class="fas fa-info-circle mr-2"></i> Información Básica
             </button>
 
             @if($course)
                 <button wire:click="$set('activeTab', 'curriculum')"
-                    class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none
-                    {{ $activeTab === 'curriculum' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm
+                               transition-colors focus:outline-none
+                               {{ $activeTab === 'curriculum'
+                                   ? 'border-indigo-500 text-indigo-600'
+                                   : 'border-transparent text-gray-500 hover:text-gray-700
+                                      hover:border-gray-300' }}">
                     <i class="fas fa-list-ul mr-2"></i> Temario (Constructor)
                 </button>
             @else
-                <span class="whitespace-nowrap pb-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-300 cursor-not-allowed" 
-                      title="Guarda la información básica primero para editar el contenido">
+                <span class="whitespace-nowrap pb-4 px-1 border-b-2 border-transparent
+                             font-medium text-sm text-gray-300 cursor-not-allowed"
+                      title="Guarda la información básica primero">
                     <i class="fas fa-lock mr-2"></i> Temario
                 </span>
             @endif
         </nav>
     </div>
 
+    {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- TAB: INFORMACIÓN BÁSICA                               --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
     <div class="{{ $activeTab === 'info' ? 'block' : 'hidden' }}">
         <div class="bg-white shadow-xl sm:rounded-lg p-6 border border-gray-100">
-            <form wire:submit="saveInfo" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
+            <form wire:submit="saveInfo"
+                  class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
                 <div class="space-y-6">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Título del Curso</label>
-                        <input wire:model.live="title" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        @error('title') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        <label class="block text-sm font-bold text-gray-700">
+                            Título del Curso
+                        </label>
+                        <input wire:model.live="title" type="text"
+                               class="mt-1 block w-full rounded-md border-gray-300
+                                      shadow-sm focus:border-indigo-500
+                                      focus:ring-indigo-500">
+                        @error('title')
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Slug (URL Amigable)</label>
-                        <input wire:model="slug" type="text" class="mt-1 block w-full bg-gray-50 rounded-md border-gray-300 text-gray-500 cursor-not-allowed" readonly>
-                        @error('slug') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        <label class="block text-sm font-bold text-gray-700">
+                            Slug (URL Amigable)
+                        </label>
+                        <input wire:model="slug" type="text" readonly
+                               class="mt-1 block w-full bg-gray-50 rounded-md
+                                      border-gray-300 text-gray-500 cursor-not-allowed">
+                        @error('slug')
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700">Precio Actual</label>
+                            <label class="block text-sm font-bold text-gray-700">
+                                Precio Actual
+                            </label>
                             <div class="relative mt-1 rounded-md shadow-sm">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <div class="pointer-events-none absolute inset-y-0 left-0
+                                            flex items-center pl-3">
                                     <span class="text-gray-500 sm:text-sm">S/.</span>
                                 </div>
-                                <input wire:model="price" type="number" step="0.01" class="block w-full rounded-md border-gray-300 pl-7 focus:border-indigo-500 focus:ring-indigo-500">
+                                <input wire:model="price" type="number" step="0.01"
+                                       class="block w-full rounded-md border-gray-300
+                                              pl-7 focus:border-indigo-500
+                                              focus:ring-indigo-500">
                             </div>
-                            @error('price') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            @error('price')
+                                <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-gray-700">Precio Anterior (Opcional)</label>
-                            <input wire:model="compare_price" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500">
+                            <label class="block text-sm font-bold text-gray-700">
+                                Precio Anterior
+                                <span class="font-normal text-gray-400">(Opcional)</span>
+                            </label>
+                            <input wire:model="compare_price" type="number" step="0.01"
+                                   class="mt-1 block w-full rounded-md border-gray-300
+                                          shadow-sm focus:border-indigo-500">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Estado de Publicación</label>
-                        <select wire:model="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500">
+                        <label class="block text-sm font-bold text-gray-700">
+                            Estado de Publicación
+                        </label>
+                        <select wire:model="status"
+                                class="mt-1 block w-full rounded-md border-gray-300
+                                       shadow-sm focus:border-indigo-500">
                             <option value="draft">Borrador (Oculto)</option>
                             <option value="published">Publicado (Visible)</option>
                             <option value="archived">Archivado</option>
                         </select>
-                        @error('status') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
                 <div class="space-y-6">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Categoría</label>
-                        <select wire:model="category_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">-- Seleccionar Categoría --</option>
+                        <label class="block text-sm font-bold text-gray-700">
+                            Categoría
+                        </label>
+                        <select wire:model="category_id"
+                                class="mt-1 block w-full rounded-md border-gray-300
+                                       shadow-sm focus:border-indigo-500
+                                       focus:ring-indigo-500">
+                            <option value="">-- Seleccionar --</option>
                             @foreach($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                <option value="{{ $category->id }}">
+                                    {{ $category->name }}
+                                </option>
                             @endforeach
                         </select>
-                        @error('category_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        @error('category_id')
+                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                        @enderror
                     </div>
+
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Asignar Docente</label>
-                        <select wire:model="user_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        <label class="block text-sm font-bold text-gray-700">
+                            Asignar Docente
+                        </label>
+                        <select wire:model="user_id"
+                                class="mt-1 block w-full rounded-md border-gray-300
+                                       shadow-sm">
                             @foreach($teachers as $teacher)
-                                <option value="{{ $teacher->id }}">{{ $teacher->name }} ({{ $teacher->dni }})</option>
+                                <option value="{{ $teacher->id }}">
+                                    {{ $teacher->name }}
+                                </option>
                             @endforeach
                         </select>
-                        @error('user_id') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        @error('user_id')
+                            <span class="text-red-500 text-xs">{{ $message }}</span>
+                        @enderror
                     </div>
+
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Imagen de Portada</label>
+                        <label class="block text-sm font-bold text-gray-700">
+                            Imagen de Portada
+                        </label>
                         <div class="mt-2 flex flex-col gap-4">
-                            <div class="w-full h-48 bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center relative group">
-                                @if ($newImage)
-                                    <img src="{{ $newImage->temporaryUrl() }}" class="object-cover w-full h-full">
+                            <div class="w-full h-48 bg-gray-100 rounded-lg overflow-hidden
+                                        border border-gray-200 flex items-center
+                                        justify-center relative">
+                                @if($newImage)
+                                    <img src="{{ $newImage->temporaryUrl() }}"
+                                         class="object-cover w-full h-full">
                                 @elseif($image)
-                                    <img src="{{ $image }}" class="object-cover w-full h-full">
+                                    <img src="{{ $image }}"
+                                         class="object-cover w-full h-full">
                                 @else
                                     <div class="text-center p-4">
                                         <i class="fas fa-image text-4xl text-gray-300 mb-2"></i>
                                         <p class="text-xs text-gray-400">Sin imagen</p>
                                     </div>
                                 @endif
-                                
-                                <div wire:loading wire:target="newImage" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center">
-                                    <i class="fas fa-spinner fa-spin text-indigo-600 text-2xl"></i>
-                                </div>
                             </div>
-                            
-                            <label class="block w-full">
-                                <span class="sr-only">Elegir imagen</span>
-                                <input wire:model="newImage" type="file" accept="image/*" class="block w-full text-sm text-gray-500
-                                  file:mr-4 file:py-2 file:px-4
-                                  file:rounded-full file:border-0
-                                  file:text-xs file:font-semibold
-                                  file:bg-indigo-50 file:text-indigo-700
-                                  hover:file:bg-indigo-100 cursor-pointer
-                                "/>
-                            </label>
-                            @error('newImage') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            <input wire:model="newImage" type="file" accept="image/*"
+                                   class="block w-full text-sm text-gray-500
+                                          file:mr-3 file:py-2 file:px-4 file:rounded-lg
+                                          file:border-0 file:text-sm file:font-semibold
+                                          file:bg-indigo-50 file:text-indigo-700
+                                          hover:file:bg-indigo-100 cursor-pointer">
+                            @error('newImage')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-gray-700">Descripción Completa</label>
-                        <textarea wire:model="description" rows="6" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+                        <label class="block text-sm font-bold text-gray-700">
+                            Descripción del Curso
+                        </label>
+                        <textarea wire:model="description" rows="4"
+                                  class="mt-1 block w-full rounded-md border-gray-300
+                                         shadow-sm focus:border-indigo-500
+                                         focus:ring-indigo-500 text-sm"
+                                  placeholder="Describe brevemente el curso...">
+                        </textarea>
                     </div>
                 </div>
 
-                <div class="col-span-1 md:col-span-2 flex justify-end pt-4 border-t border-gray-100">
-                    <button type="submit" class="inline-flex justify-center items-center rounded-md border border-transparent bg-indigo-600 py-2 px-6 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all">
-                        <i class="fas fa-save mr-2"></i> 
-                        {{ $course ? 'Guardar Cambios' : 'Crear Curso' }}
+                <div class="md:col-span-2 flex justify-end border-t pt-4">
+                    <button type="submit"
+                            class="px-6 py-2 bg-indigo-600 text-white font-bold
+                                   rounded-lg shadow hover:bg-indigo-700 transition
+                                   focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <span wire:loading.remove wire:target="saveInfo">
+                            <i class="fas fa-save mr-2"></i>
+                            {{ $course ? 'Actualizar Curso' : 'Crear Curso' }}
+                        </span>
+                        <span wire:loading wire:target="saveInfo">
+                            <i class="fas fa-spinner fa-spin mr-2"></i> Guardando...
+                        </span>
                     </button>
                 </div>
+
             </form>
         </div>
     </div>
 
+    {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- TAB: CURRICULUM                                        --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
     <div class="{{ $activeTab === 'curriculum' ? 'block' : 'hidden' }}">
-        
-        <div class="bg-white p-4 rounded-lg shadow-sm mb-6 border border-gray-200">
-            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Crear Nuevo Módulo / Sección</label>
-            <div class="flex gap-2">
-                <input wire:model="sectionTitle" type="text" placeholder="Ej: Unidad 1: Fundamentos..." 
-                       class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                       wire:keydown.enter="addSection">
-                <button wire:click="addSection" class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 text-sm font-bold shadow-sm transition-colors whitespace-nowrap">
-                    <i class="fas fa-plus mr-1"></i> Agregar Sección
-                </button>
+    @if($course)
+
+        <div class="space-y-6">
+
+            {{-- ── Agregar nueva sección ───────────────────── --}}
+            <div class="bg-white shadow-sm rounded-xl p-5 border border-gray-100">
+                <h3 class="text-sm font-black text-gray-700 uppercase
+                           tracking-wider mb-3">
+                    <i class="fas fa-plus-circle text-indigo-500 mr-2"></i>
+                    Nuevo Módulo
+                </h3>
+                <div class="flex gap-3">
+                    <input wire:model="sectionTitle"
+                           type="text"
+                           placeholder="Ej: Módulo 1 – Introducción al tema"
+                           class="flex-1 rounded-lg border-gray-300 shadow-sm text-sm
+                                  focus:border-indigo-500 focus:ring-indigo-500">
+                    <button wire:click="addSection"
+                            class="px-5 py-2 bg-indigo-600 text-white text-sm font-bold
+                                   rounded-lg hover:bg-indigo-700 transition shadow-sm">
+                        <i class="fas fa-plus mr-1"></i> Agregar
+                    </button>
+                </div>
+                @error('sectionTitle')
+                    <span class="text-red-500 text-xs mt-2 block">{{ $message }}</span>
+                @enderror
             </div>
-            @error('sectionTitle') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-        </div>
 
-        @if($course)
-            <div class="space-y-4">
-                @forelse($course->sections as $section)
-                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden transition-all duration-200" x-data="{ open: true }">
+            {{-- ── Lista de secciones ──────────────────────── --}}
+            @forelse(
+                $course->sections()
+                       ->with('contents')
+                       ->orderBy('sort_order')
+                       ->get()
+                as $sectionIndex => $section
+                )
+                <div class="bg-white shadow-sm rounded-xl border border-gray-100
+                            overflow-hidden">
+
+                    {{-- Cabecera de la sección --}}
+                    <div class="flex items-center justify-between px-5 py-4
+                                bg-gradient-to-r from-indigo-50 to-white
+                                border-b border-indigo-100 group">
                         
-                        <div class="bg-gray-50 px-4 py-3 flex justify-between items-center border-b border-gray-200 hover:bg-gray-100 transition-colors">
-                            <div class="flex items-center gap-3 cursor-pointer select-none flex-1" @click="open = !open">
-                                <i class="fas fa-chevron-right text-gray-400 text-xs transition-transform duration-200" :class="{'rotate-90': open}"></i>
-                                <h3 class="font-bold text-gray-800 text-sm md:text-base">{{ $section->title }}</h3>
-                                <span class="text-xs text-gray-400 font-normal">({{ $section->lessons->count() }} lecciones)</span>
-                            </div>
-                            
-                            <div class="flex items-center gap-2">
-                                <button wire:click="createLesson({{ $section->id }})" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold uppercase tracking-wider px-2 py-1 rounded hover:bg-indigo-50 transition mr-2">
-                                    <i class="fas fa-plus-circle mr-1"></i> Lección
-                                </button>
-                                
-                                <button onclick="confirmDelete({{ $section->id }}, 'section', 'deleteSection')" class="text-gray-400 hover:text-red-500 transition px-2">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <div class="flex items-center gap-3 flex-1">
+                            {{-- Número de sección --}}
+                            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white
+                                        flex items-center justify-center text-sm font-black
+                                        shadow-sm flex-shrink-0">
+                                {{ $sectionIndex + 1 }}
+                            </span>
 
-                        <div x-show="open" x-collapse class="bg-white">
-                            
-                            @if($section->lessons->count() > 0)
-                                <div class="divide-y divide-gray-100">
-                                    @foreach($section->lessons as $lesson)
-                                        <div class="flex flex-col md:flex-row md:justify-between md:items-center px-6 py-3 hover:bg-gray-50 transition group">
-                                            
-                                            <div class="flex items-start gap-3 mb-2 md:mb-0">
-                                                <div class="mt-1 bg-indigo-100 text-indigo-600 w-6 h-6 flex items-center justify-center rounded-full text-[10px] flex-shrink-0">
-                                                    <i class="fas fa-play"></i>
-                                                </div>
-                                                <div>
-                                                    <span class="text-sm font-medium text-gray-700 block group-hover:text-indigo-600 transition-colors">
-                                                        {{ $lesson->title }}
-                                                    </span>
-                                                    <div class="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
-                                                        <span><i class="far fa-clock mr-1"></i> {{ $lesson->duration_minutes }} min</span>
-                                                        @if($lesson->is_free)
-                                                            <span class="bg-green-100 text-green-700 px-1.5 rounded text-[10px] font-bold">GRATIS</span>
-                                                        @endif
-                                                        @if($lesson->video_iframe)
-                                                            <span class="bg-purple-100 text-purple-700 px-1.5 rounded text-[10px] font-bold">EMBED</span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="flex items-center gap-3 pl-9 md:pl-0">
-                                                <button wire:click="editLesson({{ $lesson->id }})" class="text-gray-400 hover:text-indigo-600 text-sm" title="Editar">
-                                                    <i class="fas fa-pencil-alt"></i>
-                                                </button>
-                                                <button onclick="confirmDelete({{ $lesson->id }}, 'lesson', 'deleteLesson')" class="text-gray-400 hover:text-red-600 text-sm" title="Eliminar">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    @endforeach
+                            @if($editingSectionId === $section->id)
+                                {{-- 🖊️ Modo edición: input + botones --}}
+                                <div class="flex items-center gap-2 flex-1 max-w-md">
+                                    <input type="text"
+                                        wire:model="editingSectionTitle"
+                                        wire:keydown.enter="updateSectionTitle"
+                                        wire:keydown.escape="cancelEditSection"
+                                        class="w-full border-2 border-indigo-400 rounded-lg px-3 py-1.5
+                                                text-sm font-medium text-gray-800 bg-white
+                                                focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
+                                                transition shadow-sm"
+                                        autofocus>
+                                    <button wire:click="updateSectionTitle"
+                                            class="text-green-600 hover:text-white hover:bg-green-600
+                                                p-1.5 rounded-lg transition-colors"
+                                            title="Guardar (Enter)">
+                                        <i class="fas fa-check-circle text-lg"></i>
+                                    </button>
+                                    <button wire:click="cancelEditSection"
+                                            class="text-gray-400 hover:text-white hover:bg-gray-500
+                                                p-1.5 rounded-lg transition-colors"
+                                            title="Cancelar (Esc)">
+                                        <i class="fas fa-times-circle text-lg"></i>
+                                    </button>
                                 </div>
                             @else
-                                <div class="p-4 text-center text-sm text-gray-400 italic">
-                                    No hay lecciones en este módulo. ¡Agrega una!
+                                {{-- 👁️ Modo visual: título editable + botón lápiz --}}
+                                <div class="flex items-center gap-2 group/title">
+                                    <h4 class="font-bold text-gray-800 cursor-pointer
+                                            hover:text-indigo-600 transition-colors
+                                            border-b border-dashed border-transparent
+                                            hover:border-indigo-300"
+                                        wire:click="startEditSection({{ $section->id }})"
+                                        title="Haz clic para editar el título">
+                                        {{ $section->title }}
+                                    </h4>
+                                    <button wire:click="startEditSection({{ $section->id }})"
+                                            class="text-indigo-300 hover:text-indigo-600
+                                                transition-all p-1 rounded-full
+                                                opacity-0 group-hover/title:opacity-100
+                                                focus:opacity-100"
+                                            title="Editar título">
+                                        <i class="fas fa-pencil-alt text-xs"></i>
+                                    </button>
                                 </div>
                             @endif
+                        </div>
 
-                            @if($currentSectionId === $section->id)
-                                <div class="border-t-2 border-indigo-100 bg-indigo-50/50 p-6 animate-fade-in-down">
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h4 class="text-xs font-bold text-indigo-600 uppercase tracking-wider">
-                                            {{ $lessonId ? 'Editando Lección' : 'Nueva Lección' }}
-                                        </h4>
-                                        <button wire:click="resetLessonForm" class="text-gray-400 hover:text-gray-600">
-                                            <i class="fas fa-times"></i>
+                        {{-- 🗑️ Botón eliminar (siempre visible) --}}
+                        <button wire:click="deleteSection({{ $section->id }})"
+                                wire:confirm="¿Eliminar el módulo '{{ $section->title }}' y todo su contenido? Esta acción no se puede deshacer."
+                                class="text-gray-300 hover:text-red-500 transition p-2 rounded-lg
+                                    hover:bg-red-50 ml-2"
+                                title="Eliminar módulo completo">
+                            <i class="fas fa-trash-alt text-sm"></i>
+                        </button>
+                    </div>
+
+                    {{-- ── Los 3 slots fijos ───────────────── --}}
+                    @php
+                        $slots = [
+                            'material' => [
+                                'label'    => 'Material',
+                                'icon'     => 'fa-file-alt',
+                                'bgColor'  => 'bg-blue-50',
+                                'txtColor' => 'text-blue-600',
+                                'border'   => 'border-blue-200',
+                                'btnClass' => 'bg-blue-600 hover:bg-blue-700',
+                                'badge'    => 'bg-blue-100 text-blue-700',
+                                'ring'     => 'focus:ring-blue-500',
+                            ],
+                            'video' => [
+                                'label'    => 'Video',
+                                'icon'     => 'fa-play-circle',
+                                'bgColor'  => 'bg-red-50',
+                                'txtColor' => 'text-red-600',
+                                'border'   => 'border-red-200',
+                                'btnClass' => 'bg-red-600 hover:bg-red-700',
+                                'badge'    => 'bg-red-100 text-red-700',
+                                'ring'     => 'focus:ring-red-500',
+                            ],
+                            'solucionario' => [
+                                'label'    => 'Solucionario',
+                                'icon'     => 'fa-check-circle',
+                                'bgColor'  => 'bg-green-50',
+                                'txtColor' => 'text-green-600',
+                                'border'   => 'border-green-200',
+                                'btnClass' => 'bg-green-600 hover:bg-green-700',
+                                'badge'    => 'bg-green-100 text-green-700',
+                                'ring'     => 'focus:ring-green-500',
+                            ],
+                        ];
+                    @endphp
+
+                    <div class="divide-y divide-gray-100">
+                    @foreach($slots as $slotKey => $slotMeta)
+
+                        @php
+                            $content    = $section->contents->firstWhere('slot', $slotKey);
+                            $hasContent = $content && $content->hasContent();
+                            $isEditing  = $activeSlot
+                                && $activeSlot['section_id'] == $section->id
+                                && $activeSlot['slot'] === $slotKey;
+                        @endphp
+
+                        <div class="p-4 md:p-5">
+
+                            {{-- Fila resumen del slot --}}
+                            <div class="flex items-center gap-3 flex-wrap">
+
+                                {{-- Ícono del slot --}}
+                                <div class="flex-shrink-0 w-9 h-9 rounded-lg
+                                            {{ $slotMeta['bgColor'] }}
+                                            flex items-center justify-center">
+                                    <i class="fas {{ $slotMeta['icon'] }}
+                                               {{ $slotMeta['txtColor'] }}"></i>
+                                </div>
+
+                                {{-- Info --}}
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-xs font-black uppercase
+                                                     tracking-wider
+                                                     {{ $slotMeta['txtColor'] }}">
+                                            {{ $slotMeta['label'] }}
+                                        </span>
+
+                                        @if($hasContent)
+                                            <span class="text-xs px-2 py-0.5 rounded-full
+                                                         font-semibold
+                                                         {{ $slotMeta['badge'] }}">
+                                                <i class="fas fa-check mr-1"></i>
+                                                {{ $content->title ?: 'Guardado' }}
+                                            </span>
+
+                                            {{-- Preview link/archivo --}}
+                                            @if($slotKey !== 'video' && $content->path_or_url)
+                                                <a href="{{ $content->public_url }}"
+                                                   target="_blank"
+                                                   class="text-xs text-gray-400
+                                                          hover:text-indigo-600
+                                                          underline truncate max-w-xs">
+                                                    <i class="fas {{ $content->file_icon }} mr-1"></i>
+                                                    Ver archivo
+                                                </a>
+                                            @elseif($slotKey === 'video')
+                                                <span class="text-xs text-gray-400">
+                                                    <i class="fab fa-youtube
+                                                               text-red-500 mr-1"></i>
+                                                    Video guardado
+                                                </span>
+                                            @endif
+                                        @else
+                                            <span class="text-xs text-gray-400 italic">
+                                                Sin contenido
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                {{-- Acciones --}}
+                                @if(!$isEditing)
+                                    <div class="flex gap-2 flex-shrink-0">
+                                        <button
+                                            wire:click="openSlot({{ $section->id }},
+                                                        '{{ $slotKey }}')"
+                                            class="text-xs px-3 py-1.5 rounded-lg font-bold
+                                                   border {{ $slotMeta['border'] }}
+                                                   {{ $slotMeta['txtColor'] }}
+                                                   {{ $slotMeta['bgColor'] }}
+                                                   hover:opacity-80 transition">
+                                            <i class="fas fa-edit mr-1"></i>
+                                            {{ $hasContent ? 'Editar' : 'Agregar' }}
                                         </button>
+
+                                        @if($hasContent)
+                                            <button
+                                                wire:click="clearSlot(
+                                                    {{ $section->id }},
+                                                    '{{ $slotKey }}')"
+                                                wire:confirm="¿Eliminar el {{ $slotMeta['label'] }} de este módulo?"
+                                                class="text-xs px-2 py-1.5 rounded-lg
+                                                       text-gray-400 hover:text-red-500
+                                                       hover:bg-red-50 transition"
+                                                title="Eliminar {{ $slotMeta['label'] }}">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        @endif
                                     </div>
-                                    
-                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                                        
-                                        <div class="md:col-span-6">
-                                            <label class="block text-xs font-semibold text-gray-600 mb-1">Título de la lección</label>
-                                            <input wire:model="lessonTitle" type="text" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                                            @error('lessonTitle') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                        </div>
+                                @endif
+                            </div>
 
-                                        <div class="md:col-span-2">
-                                            <label class="block text-xs font-semibold text-gray-600 mb-1">Minutos</label>
-                                            <input wire:model="lessonDuration" type="number" min="0" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                                            @error('lessonDuration') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                        </div>
+                            {{-- ── Formulario inline del slot ─ --}}
+                            @if($isEditing)
+                                <div class="mt-4 p-4 rounded-xl border-2
+                                            {{ $slotMeta['border'] }}
+                                            {{ $slotMeta['bgColor'] }}
+                                            space-y-4">
 
-                                        <div class="md:col-span-4 flex items-center pt-5">
-                                            <label class="flex items-center space-x-2 cursor-pointer select-none">
-                                                <input wire:model="lessonIsFree" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 h-4 w-4">
-                                                <span class="text-sm text-gray-700 font-medium">Vista Previa Gratuita</span>
+                                    {{-- Título del slot --}}
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-600
+                                                      uppercase tracking-wider">
+                                            Título
+                                            <span class="font-normal
+                                                         text-gray-400">(opcional)</span>
+                                        </label>
+                                        <input wire:model="slotTitle"
+                                               type="text"
+                                               placeholder="Ej: Material de la semana 1"
+                                               class="mt-1 block w-full text-sm
+                                                      rounded-lg border-gray-300 shadow-sm
+                                                      focus:border-indigo-500
+                                                      focus:ring-indigo-500">
+                                    </div>
+
+                                    {{-- ── VIDEO (CAMBIADO: URL en lugar de iframe) ── --}}
+                                    @if($slotKey === 'video')
+                                        <div>
+                                            <label class="text-xs font-bold text-gray-600
+                                                          uppercase tracking-wider">
+                                                URL del video (YouTube o Vimeo)
                                             </label>
+                                            <input wire:model="slotVideoUrl"
+                                                   type="url"
+                                                   placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+                                                   class="mt-1 block w-full text-sm rounded-lg border-gray-300
+                                                          shadow-sm focus:border-red-400 focus:ring-red-400">
+                                            @error('slotVideoUrl')
+                                                <span class="text-red-500 text-xs mt-1 block">
+                                                    {{ $message }}
+                                                </span>
+                                            @enderror
+                                            <p class="text-xs text-gray-400 mt-1.5">
+                                                <i class="fab fa-youtube text-red-500 mr-1"></i>
+                                                Formatos aceptados:
+                                                <code class="bg-gray-100 px-1 rounded">youtube.com/watch?v=ID</code>
+                                                o <code class="bg-gray-100 px-1 rounded">youtu.be/ID</code>
+                                            </p>
                                         </div>
 
-                                        <div class="md:col-span-12">
-                                            <label class="block text-xs font-semibold text-gray-600 mb-1">Video (URL directa o Código Iframe)</label>
-                                            <div class="relative">
-                                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <i class="fas fa-video text-gray-400 text-xs"></i>
-                                                </div>
-                                                <input wire:model="lessonVideoSource" type="text" class="block w-full rounded-md border-gray-300 pl-8 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" placeholder="https://youtube.com/... o <iframe...">
-                                            </div>
-                                            <p class="text-[10px] text-gray-400 mt-1">Soporta enlaces directos de YouTube/Vimeo o códigos de inserción HTML completos.</p>
-                                            @error('lessonVideoSource') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                        </div>
-
-                                    </div>
-
-                                    @if($lessonId)
-                                        <div class="mt-6 pt-4 border-t border-indigo-100">
-                                            <h5 class="text-xs font-bold text-gray-500 uppercase mb-3 flex items-center">
-                                                <i class="fas fa-paperclip mr-2"></i> Material Adjunto
-                                            </h5>
-                                            
-                                            <div class="space-y-2 mb-4">
-                                                @forelse(\App\Models\Lesson::find($lessonId)->resources as $resource)
-                                                    <div class="flex items-center justify-between bg-white border border-gray-200 rounded px-3 py-2 text-sm shadow-sm">
-                                                        <div class="flex items-center gap-3 overflow-hidden">
-                                                            @if($resource->type == 'pdf') 
-                                                                <i class="fas fa-file-pdf text-red-500 text-lg"></i>
-                                                            @elseif($resource->type == 'link') 
-                                                                <i class="fas fa-link text-blue-500 text-lg"></i>
-                                                            @elseif($resource->type == 'zip') 
-                                                                <i class="fas fa-file-archive text-yellow-500 text-lg"></i>
-                                                            @else 
-                                                                <i class="fas fa-file text-gray-400 text-lg"></i> 
-                                                            @endif
-                                                            
-                                                            <a href="{{ $resource->path_or_url }}" target="_blank" class="text-gray-700 hover:text-indigo-600 truncate font-medium">
-                                                                {{ $resource->title }}
-                                                            </a>
-                                                        </div>
-                                                        <button onclick="confirmDelete({{ $resource->id }}, 'resource', 'deleteResource')" class="text-gray-400 hover:text-red-500">
-                                                            <i class="fas fa-times"></i>
-                                                        </button>
-                                                    </div>
-                                                @empty
-                                                    <p class="text-xs text-gray-400 italic">No hay recursos adjuntos.</p>
-                                                @endforelse
-                                            </div>
-
-                                            <div class="bg-gray-100 p-3 rounded-md">
-                                                <div class="flex flex-col md:flex-row gap-2 items-end">
-                                                    <div class="w-full md:w-1/4">
-                                                        <label class="text-[10px] font-bold text-gray-500 uppercase">Tipo</label>
-                                                        <select wire:model.live="resourceType" class="block w-full rounded border-gray-300 text-xs py-1.5 focus:ring-indigo-500 focus:border-indigo-500">
-                                                            <option value="pdf">PDF</option>
-                                                            <option value="link">Link externo</option>
-                                                            <option value="zip">Zip / Rar</option>
-                                                            <option value="image">Imagen</option>
-                                                        </select>
-                                                    </div>
-                                                    
-                                                    <div class="w-full md:w-1/3">
-                                                        <label class="text-[10px] font-bold text-gray-500 uppercase">Nombre</label>
-                                                        <input wire:model="resourceTitle" type="text" placeholder="Ej: Diapositivas" class="block w-full rounded border-gray-300 text-xs py-1.5 focus:ring-indigo-500 focus:border-indigo-500">
-                                                    </div>
-
-                                                    <div class="flex-1 w-full">
-                                                        <label class="text-[10px] font-bold text-gray-500 uppercase">Archivo / URL</label>
-                                                        @if($resourceType === 'link')
-                                                            <input wire:model="resourceUrl" type="text" placeholder="https://..." class="block w-full rounded border-gray-300 text-xs py-1.5 focus:ring-indigo-500 focus:border-indigo-500">
-                                                        @else
-                                                            <input wire:model="resourceFile" type="file" class="block w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gray-200 file:text-gray-700 hover:file:bg-gray-300 cursor-pointer">
-                                                        @endif
-                                                    </div>
-
-                                                    <button wire:click="addResource" class="bg-gray-800 text-white px-3 py-1.5 rounded hover:bg-gray-700 transition text-xs font-bold h-8 flex items-center">
-                                                        <i class="fas fa-upload mr-1"></i> Añadir
-                                                    </button>
-                                                </div>
-                                                
-                                                <div class="mt-1">
-                                                    @error('resourceTitle') <span class="text-red-500 text-[10px] block">{{ $message }}</span> @enderror
-                                                    @error('resourceFile') <span class="text-red-500 text-[10px] block">{{ $message }}</span> @enderror
-                                                    @error('resourceUrl') <span class="text-red-500 text-[10px] block">{{ $message }}</span> @enderror
-                                                </div>
-                                                
-                                                <div wire:loading wire:target="resourceFile" class="text-xs text-indigo-600 mt-1 font-semibold">
-                                                    <i class="fas fa-spinner fa-spin mr-1"></i> Subiendo archivo...
-                                                </div>
-                                            </div>
-                                        </div>
+                                    {{-- ── MATERIAL / SOLUCIONARIO ── --}}
                                     @else
-                                        <div class="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded text-xs text-yellow-700 flex items-center">
-                                            <i class="fas fa-info-circle mr-2 text-yellow-500"></i>
-                                            Guarda la lección primero para poder adjuntar materiales.
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+                                            {{-- Tipo de archivo --}}
+                                            <div>
+                                                <label class="text-xs font-bold text-gray-600
+                                                              uppercase tracking-wider">
+                                                    Tipo de archivo
+                                                </label>
+                                                <select wire:model.live="slotFileType"
+                                                        class="mt-1 block w-full text-sm
+                                                               rounded-lg border-gray-300
+                                                               shadow-sm
+                                                               focus:border-indigo-500
+                                                               focus:ring-indigo-500">
+                                                    <option value="pdf">
+                                                        📄 PDF
+                                                    </option>
+                                                    <option value="image">
+                                                        🖼️ Imagen
+                                                    </option>
+                                                    <option value="link">
+                                                        🔗 Link externo
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            {{-- Archivo o URL --}}
+                                            <div class="md:col-span-2">
+                                                <label class="text-xs font-bold text-gray-600
+                                                              uppercase tracking-wider">
+                                                    {{ $slotFileType === 'link'
+                                                        ? 'URL externa'
+                                                        : 'Archivo' }}
+                                                </label>
+
+                                                @if($slotFileType === 'link')
+                                                    <input wire:model="slotUrl"
+                                                           type="url"
+                                                           placeholder="https://..."
+                                                           class="mt-1 block w-full text-sm
+                                                                  rounded-lg border-gray-300
+                                                                  shadow-sm
+                                                                  focus:border-indigo-500
+                                                                  focus:ring-indigo-500">
+                                                    @error('slotUrl')
+                                                        <span class="text-red-500 text-xs
+                                                                     mt-1 block">
+                                                            {{ $message }}
+                                                        </span>
+                                                    @enderror
+                                                @else
+                                                    <input
+                                                        wire:model="slotFile"
+                                                        type="file"
+                                                        accept="{{ $slotFileType === 'pdf'
+                                                            ? 'application/pdf'
+                                                            : 'image/*' }}"
+                                                        class="mt-1 block w-full text-xs
+                                                               text-gray-500 file:mr-3
+                                                               file:py-2 file:px-3
+                                                               file:rounded-lg file:border-0
+                                                               file:text-xs file:font-bold
+                                                               file:bg-white file:text-gray-700
+                                                               hover:file:bg-gray-100
+                                                               cursor-pointer">
+
+                                                    {{-- Loading upload --}}
+                                                    <div wire:loading
+                                                         wire:target="slotFile"
+                                                         class="text-xs text-indigo-600
+                                                                mt-1 font-bold">
+                                                        <i class="fas fa-spinner
+                                                                   fa-spin mr-1"></i>
+                                                        Subiendo archivo...
+                                                    </div>
+
+                                                    @error('slotFile')
+                                                        <span class="text-red-500 text-xs
+                                                                     mt-1 block">
+                                                            {{ $message }}
+                                                        </span>
+                                                    @enderror
+
+                                                    {{-- Archivo actual guardado --}}
+                                                    @php
+                                                        $currentContent = $section->contents
+                                                            ->firstWhere('slot', $slotKey);
+                                                    @endphp
+                                                    @if($currentContent?->path_or_url
+                                                        && $currentContent->file_type !== 'link')
+                                                        <p class="text-xs text-gray-400
+                                                                  mt-1 flex items-center gap-1">
+                                                            <i class="fas fa-paperclip"></i>
+                                                            Hay un archivo guardado.
+                                                            Selecciona uno nuevo
+                                                            para reemplazarlo.
+                                                        </p>
+                                                    @endif
+                                                @endif
+                                            </div>
                                         </div>
                                     @endif
 
-                                    <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-indigo-100">
-                                        <button wire:click="resetLessonForm" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none">
+                                    {{-- Botones del formulario --}}
+                                    <div class="flex justify-end gap-3 pt-2
+                                                border-t border-white/60">
+                                        <button wire:click="closeSlot"
+                                                type="button"
+                                                class="px-4 py-2 text-sm font-medium
+                                                       text-gray-600 bg-white border
+                                                       border-gray-300 rounded-lg
+                                                       hover:bg-gray-50 transition
+                                                       shadow-sm">
                                             Cancelar
                                         </button>
-                                        <button wire:click="saveLesson" class="px-4 py-2 text-sm font-bold text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                            {{ $lessonId ? 'Actualizar Lección' : 'Guardar Lección' }}
+                                        <button wire:click="saveSlot"
+                                                type="button"
+                                                class="px-5 py-2 text-sm font-bold
+                                                       text-white rounded-lg shadow-sm
+                                                       transition focus:outline-none
+                                                       focus:ring-2 focus:ring-offset-1
+                                                       {{ $slotMeta['btnClass'] }}
+                                                       {{ $slotMeta['ring'] }}">
+                                            <span wire:loading.remove
+                                                  wire:target="saveSlot">
+                                                <i class="fas fa-save mr-1"></i>
+                                                Guardar {{ $slotMeta['label'] }}
+                                            </span>
+                                            <span wire:loading
+                                                  wire:target="saveSlot">
+                                                <i class="fas fa-spinner
+                                                           fa-spin mr-1"></i>
+                                                Guardando...
+                                            </span>
                                         </button>
                                     </div>
-                                </div>
+
+                                </div>{{-- fin formulario slot --}}
                             @endif
-                        </div>
-                    </div>
-                @empty
-                    <div class="text-center py-12 bg-white rounded-lg border-2 border-dashed border-gray-300">
-                        <i class="fas fa-layer-group text-gray-300 text-4xl mb-3"></i>
-                        <p class="text-gray-500 font-medium">Aún no hay módulos en este curso.</p>
-                        <p class="text-gray-400 text-sm">Empieza escribiendo un título arriba.</p>
-                    </div>
-                @endforelse
-            </div>
-        @endif
-    </div>
+
+                        </div>{{-- fin slot --}}
+                    @endforeach
+                    </div>{{-- fin divide-y --}}
+
+                </div>{{-- fin sección --}}
+
+            @empty
+                <div class="text-center py-16 bg-white rounded-xl border-2
+                            border-dashed border-gray-300">
+                    <i class="fas fa-layer-group text-gray-200 text-5xl mb-4"></i>
+                    <p class="text-gray-500 font-medium">
+                        Aún no hay módulos en este curso.
+                    </p>
+                    <p class="text-gray-400 text-sm mt-1">
+                        Escribe un título arriba y haz clic en Agregar.
+                    </p>
+                </div>
+            @endforelse
+
+        </div>
+
+    @endif
+    </div>{{-- fin tab curriculum --}}
+
 </div>

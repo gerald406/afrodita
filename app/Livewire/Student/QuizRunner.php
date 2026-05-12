@@ -25,18 +25,21 @@ class QuizRunner extends Component
     public $attemptsCount     = 0;
     public $remainingAttempts = 0;
 
+    // En app/Livewire/Student/QuizRunner.php
+
+    public $totalPoints = 0; // Nueva propiedad
+
     public function mount(Quiz $quiz)
     {
-        $this->quiz = $quiz;
+        $user = Auth::user();
+        $course = $quiz->course; // Asume relación belongsTo en Quiz
 
-        // FIX: eager load answers con sus imágenes para evitar N+1
-        // orderBy sort_order garantiza orden correcto de opciones
-        $this->questions = $quiz->questions()
-            ->with(['answers' => fn($q) => $q->orderBy('sort_order')])
-            ->orderBy('sort_order')
-            ->get();
+        // Validar acceso al curso (expirado o sin matrícula)
+        if (!$user->hasActiveEnrollment($course->id) && $user->role !== 'admin') {
+            abort(403, 'No tienes acceso a este examen porque tu suscripción ha expirado o no estás matriculado.');
+        }
 
-        $this->initializeState();
+        // ... resto del código
     }
 
     public function initializeState()
@@ -159,36 +162,31 @@ class QuizRunner extends Component
 
     public function submitQuiz()
     {
-        if (!$this->currentAttempt || $this->currentAttempt->status !== 'in_progress') {
-            return;
-        }
+        if (!$this->currentAttempt || $this->currentAttempt->status !== 'in_progress') return;
 
-        $correctCount   = 0;
-        $totalQuestions = $this->questions->count();
+        // 🛠️ FIX: Inicializamos la variable para sumar los PUNTOS, no la cantidad de respuestas
+        $totalScore = 0;
 
         foreach ($this->questions as $question) {
-            $userAnswerId  = $this->selectedAnswers[$question->id] ?? null;
+            $userAnswerId = $this->selectedAnswers[$question->id] ?? null;
             if ($userAnswerId) {
                 $selectedOption = $question->answers->firstWhere('id', $userAnswerId);
                 if ($selectedOption?->is_correct) {
-                    $correctCount++;
+                    // 🛠️ FIX CRÍTICO: Sumamos los puntos reales que vale la pregunta
+                    $totalScore += $question->points;
                 }
             }
         }
 
-        $finalScore = $totalQuestions > 0
-            ? round(($correctCount / $totalQuestions) * 100, 2)
-            : 0;
-
         $this->currentAttempt->update([
             'completed_at'           => Carbon::now(),
-            'score_obtained'         => $finalScore,
-            'is_passed'              => $finalScore >= $this->quiz->passing_score,
+            'score_obtained'         => $totalScore, // Guardamos los puntos totales acumulados
+            'is_passed'              => $totalScore >= $this->quiz->passing_score, // Ahora la comparación será justa
             'status'                 => 'completed',
             'current_question_index' => 0,
         ]);
 
-        $this->score      = $finalScore;
+        $this->score = $totalScore;
         $this->isFinished = true;
         $this->refreshAttemptsCount();
     }
@@ -205,6 +203,6 @@ class QuizRunner extends Component
 
     public function render()
     {
-        return view('livewire.student.quiz-runner')->layout('layouts.app');
+        return view('livewire.student.quiz-runner')->layout('layouts.classroom');
     }
 }

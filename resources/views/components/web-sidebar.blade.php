@@ -28,6 +28,16 @@
                     <i class="fas fa-home {{ request()->routeIs('home') && !request('category') ? 'text-red-500' : 'text-slate-400' }} w-5 text-center"></i>
                     <span>Inicio</span>
                 </a>
+                <!-- Mi Aula (botón llamativo, solo para usuarios autenticados) -->
+                @auth
+                    <a href="{{ route('student.my-courses') }}" 
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 hover:shadow-indigo-300 hover:scale-[1.02] transition-all duration-200">
+                        <i class="fas fa-chalkboard-user text-white w-5 text-center"></i>
+                        <span>Mi Aula</span>
+                        <i class="fas fa-arrow-right ml-auto text-xs opacity-70"></i>
+                    </a>
+                @endauth
+
                 <a href="{{ route('courses.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('courses.index') ? 'bg-red-50 text-red-600 font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }} transition-colors">
                     <i class="fas fa-compass {{ request()->routeIs('courses.index') ? 'text-red-500' : 'text-slate-400' }} w-5 text-center"></i>
                     <span>Catálogo</span>

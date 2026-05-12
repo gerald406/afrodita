@@ -151,6 +151,16 @@
                                         <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                                     </a>
                                 @else
+                                    <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 rounded-xl shadow-sm" role="alert">
+                                        <div class="flex items-start gap-3">
+                                            <i class="fas fa-check-circle text-green-500 text-xl mt-0.5"></i>
+                                            <div>
+                                                <p class="font-bold text-green-800">¡COMPRA REGISTRADA CON ÉXITO!</p>
+                                                <p class="text-sm">Su acceso al aula está siendo verificado y será habilitado en breve.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl flex items-start gap-3">
                                         <i class="fas fa-clock mt-1 text-amber-500"></i>
                                         <div>

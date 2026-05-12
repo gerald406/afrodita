@@ -10,38 +10,35 @@ use Livewire\WithPagination;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class EnrollmentManager extends Component
 {
     use WithPagination;
 
     // --- ESTADO DE LA UI (FILTROS Y TABS) ---
-    public $activeTab = 'pending'; // 'pending' | 'active'
+    public $activeTab = 'pending'; // 'pending' | 'active' | 'bulk'
     public $search = '';
     public $courseFilter = '';
 
-    // --- SELECCIÓN MASIVA (CHECKBOXES) ---
+    // --- SELECCIÓN MASIVA ---
     public $selected = [];
     public $selectAll = false;
 
-    // --- MODAL DE MATRÍCULA MANUAL (BUSCADOR + CREAR) ---
+    // --- MODAL MANUAL ---
     public $showManualModal = false;
     public $manualCourseId;
-
-    // Variables para el Buscador de Usuarios
-    public $manualUserId;         // ID seleccionado para matricular
-    public $userSearch = '';      // Texto tipeado en el buscador
-    public $foundUsers = [];      // Resultados de la búsqueda
-
-    // Variables para "Crear Usuario Rápido"
-    public $isCreatingUser = false; // Toggle para mostrar el form pequeño
+    public $manualUserId;
+    public $userSearch = '';
+    public $foundUsers = [];
+    public $isCreatingUser = false;
     public $newUser = [
         'name' => '',
         'email' => '',
         'password' => '',
     ];
 
-    // --- MODAL DE EDICIÓN (INDIVIDUAL) ---
+    // --- MODAL EDICIÓN ---
     public $showEditModal = false;
     public $editingId = null;
     public $editUser = '';
@@ -49,6 +46,11 @@ class EnrollmentManager extends Component
     public $editStatus;
     public $editPrice;
     public $editDate;
+
+    // --- NUEVAS PROPIEDADES PARA GESTIÓN POR CURSO ---
+    public $bulkCourseId;
+    public $newExpirationDate;
+    public $deleteCourseId;
 
     // =================================================================
     //  LISTENERS Y RESETEOS
@@ -58,16 +60,23 @@ class EnrollmentManager extends Component
     {
         $this->resetPage();
     }
+
     public function updatingCourseFilter()
     {
         $this->resetPage();
     }
 
-    public function updatingActiveTab()
+    public function updatingActiveTab($value)
     {
         $this->resetPage();
         $this->selected = [];
         $this->selectAll = false;
+
+        if ($value !== 'bulk') {
+            $this->bulkCourseId = null;
+            $this->newExpirationDate = null;
+            $this->deleteCourseId = null;
+        }
     }
 
     public function updatedSelectAll($value)
@@ -78,16 +87,13 @@ class EnrollmentManager extends Component
     }
 
     // =================================================================
-    //  LÓGICA DEL BUSCADOR DE USUARIOS (EN VIVO)
+    //  BUSCADOR DE USUARIOS (MODAL MANUAL)
     // =================================================================
 
     public function updatedUserSearch()
     {
-        // Solo buscar si hay más de 2 caracteres
         if (strlen($this->userSearch) > 2) {
-            // SEGURIDAD: Mejorar binding de parámetros para prevenir SQL injection
             $searchTerm = '%' . $this->userSearch . '%';
-
             $this->foundUsers = User::where('role', 'student')
                 ->where(function ($q) use ($searchTerm) {
                     $q->where('name', 'like', $searchTerm)
@@ -103,12 +109,12 @@ class EnrollmentManager extends Component
     public function selectUser($id, $name)
     {
         $this->manualUserId = $id;
-        $this->userSearch = $name; // Poner el nombre en el input visualmente
-        $this->foundUsers = [];    // Ocultar dropdown
+        $this->userSearch = $name;
+        $this->foundUsers = [];
     }
 
     // =================================================================
-    //  LÓGICA PARA CREAR USUARIO RÁPIDO
+    //  CREAR USUARIO RÁPIDO
     // =================================================================
 
     public function createQuickUser()
@@ -119,7 +125,6 @@ class EnrollmentManager extends Component
             'newUser.password' => 'required|min:8',
         ]);
 
-        // Crear usuario
         $user = User::create([
             'name' => $this->newUser['name'],
             'email' => $this->newUser['email'],
@@ -127,10 +132,7 @@ class EnrollmentManager extends Component
             'role' => 'student',
         ]);
 
-        // Auto-seleccionar al nuevo usuario para matricularlo inmediatamente
         $this->selectUser($user->id, $user->name);
-
-        // Resetear form y cerrar sección de creación
         $this->isCreatingUser = false;
         $this->newUser = ['name' => '', 'email' => '', 'password' => ''];
 
@@ -138,7 +140,7 @@ class EnrollmentManager extends Component
     }
 
     // =================================================================
-    //  GUARDAR MATRÍCULA MANUAL
+    //  MATRÍCULA MANUAL
     // =================================================================
 
     public function saveManualEnrollment()
@@ -148,7 +150,6 @@ class EnrollmentManager extends Component
             'manualCourseId' => 'required|exists:courses,id',
         ]);
 
-        // Verificar si ya existe matrícula para evitar duplicados
         $exists = Enrollment::where('user_id', $this->manualUserId)
             ->where('course_id', $this->manualCourseId)->exists();
 
@@ -160,14 +161,12 @@ class EnrollmentManager extends Component
         Enrollment::create([
             'user_id' => $this->manualUserId,
             'course_id' => $this->manualCourseId,
-            'status' => 'active', // Al ser manual, nace activo
+            'status' => 'active',
             'enrolled_at' => now(),
             'price_paid' => 0.00,
         ]);
 
         $this->showManualModal = false;
-
-        // Resetear todo el modal
         $this->reset(['manualUserId', 'manualCourseId', 'userSearch', 'foundUsers', 'isCreatingUser']);
         $this->dispatch('swal:toast', ['type' => 'success', 'title' => 'Matrícula exitosa']);
     }
@@ -180,22 +179,24 @@ class EnrollmentManager extends Component
     {
         if (empty($this->selected)) return;
 
-        Enrollment::whereIn('id', $this->selected)->update([
-            'status' => 'active',
-            'enrolled_at' => now()
-        ]);
+        Enrollment::whereIn('id', $this->selected)
+            ->get()
+            ->each(function ($enrollment) {
+                $enrollment->update([
+                    'status' => 'active',
+                    'enrolled_at' => now()
+                ]);
+            });
 
-        $this->dispatch('swal:toast', ['type' => 'success', 'title' => count($this->selected) . ' Validados']);
+        $this->dispatch('swal:toast', ['type' => 'success', 'title' => count($this->selected) . ' matrícula(s) validadas']);
         $this->resetSelection();
     }
 
-    #[On('delete-enrollments-confirmed')]
-    public function deleteSelected()
+    // Método para eliminar múltiples registros seleccionados
+    public function deleteSelected($payload = null)
     {
         if (empty($this->selected)) return;
-
         Enrollment::whereIn('id', $this->selected)->delete();
-
         $this->dispatch('swal:toast', ['type' => 'success', 'title' => 'Registros eliminados']);
         $this->resetSelection();
     }
@@ -218,9 +219,7 @@ class EnrollmentManager extends Component
         $this->editCourse = $enrollment->course->title;
         $this->editStatus = $enrollment->status;
         $this->editPrice = $enrollment->price_paid;
-        // Usamos safe navigation operator para evitar error si fecha es null
         $this->editDate = $enrollment->enrolled_at?->format('Y-m-d');
-
         $this->showEditModal = true;
     }
 
@@ -243,11 +242,112 @@ class EnrollmentManager extends Component
         $this->dispatch('swal:toast', ['type' => 'success', 'title' => 'Cambios guardados']);
     }
 
-    #[On('delete-single-confirmed')]
-    public function deleteSingle($id)
+    // Eliminar una sola matrícula
+    public function deleteSingle($params = null)
     {
-        Enrollment::find($id)?->delete();
-        $this->dispatch('swal:toast', ['type' => 'success', 'title' => 'Matrícula eliminada']);
+        $id = null;
+        if (is_array($params)) {
+            $id = $params['id'] ?? null;
+        } elseif (is_numeric($params)) {
+            $id = $params;
+        }
+        if ($id) {
+            Enrollment::find($id)?->delete();
+            $this->dispatch('swal:toast', ['type' => 'success', 'title' => 'Matrícula eliminada']);
+        }
+    }
+
+    // =================================================================
+    //  NUEVAS FUNCIONALIDADES: GESTIÓN POR CURSO
+    // =================================================================
+
+    public function updateExpirationForCourse()
+    {
+        $this->validate([
+            'bulkCourseId' => 'required|exists:courses,id',
+            'newExpirationDate' => 'required|date',
+        ]);
+
+        $courseId = $this->bulkCourseId;
+        $newDate = Carbon::parse($this->newExpirationDate);
+
+        $count = Enrollment::where('course_id', $courseId)
+            ->where('status', 'active')
+            ->update(['expiration_date' => $newDate]);
+
+        $this->dispatch('swal:toast', [
+            'type' => 'success',
+            'title' => "$count matrículas actualizadas",
+            'text' => "Nueva fecha de caducidad: {$newDate->format('d/m/Y')}"
+        ]);
+
+        $this->reset(['bulkCourseId', 'newExpirationDate']);
+    }
+
+    public function confirmDeleteCourseEnrollments()
+    {
+        $this->validate([
+            'deleteCourseId' => 'required|exists:courses,id',
+        ]);
+
+        $course = Course::find($this->deleteCourseId);
+        $this->dispatch('confirm-delete-course-enrollments', [
+            'courseId' => $this->deleteCourseId,
+            'courseTitle' => $course->title,
+        ]);
+    }
+
+    // Eliminar todas las matrículas de un curso
+    public function deleteCourseEnrollments($params = null)
+    {
+        // Depuración: si el error persiste, puedes descomentar la siguiente línea para ver qué llega
+        // logger('deleteCourseEnrollments params:', [$params]);
+
+        $courseId = null;
+
+        // Si es un array asociativo o indexado
+        if (is_array($params)) {
+            $courseId = $params['courseId'] ?? ($params[0] ?? null);
+        }
+        // Si es un objeto (stdClass)
+        elseif (is_object($params)) {
+            $courseId = $params->courseId ?? null;
+        }
+        // Si es un número directamente
+        elseif (is_numeric($params)) {
+            $courseId = $params;
+        }
+
+        // Si aún no tenemos ID, intentamos obtener de la propiedad pública $deleteCourseId
+        if (!$courseId && $this->deleteCourseId) {
+            $courseId = $this->deleteCourseId;
+        }
+
+        if (!$courseId) {
+            $this->dispatch('swal:toast', ['type' => 'error', 'title' => 'ID de curso no válido. No se pudo extraer el identificador.']);
+            return;
+        }
+
+        $count = Enrollment::where('course_id', $courseId)->delete();
+
+        $this->dispatch('swal:toast', [
+            'type' => 'success',
+            'title' => "$count matrículas eliminadas",
+        ]);
+
+        $this->reset('deleteCourseId');
+    }
+
+    // =================================================================
+    //  LISTENERS DE EVENTOS (Livewire)
+    // =================================================================
+    protected function getListeners()
+    {
+        return [
+            'delete-enrollments-confirmed' => 'deleteSelected',
+            'delete-single-confirmed' => 'deleteSingle',
+            'delete-course-enrollments-confirmed' => 'deleteCourseEnrollments',
+        ];
     }
 
     // =================================================================
@@ -264,20 +364,19 @@ class EnrollmentManager extends Component
             })
             ->when(
                 $this->search,
-                fn($q) =>
-                $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$this->search}%")->orWhere('email', 'like', "%{$this->search}%"))
+            fn($q) => $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$this->search}%")->orWhere('email', 'like', "%{$this->search}%"))
             )
             ->latest('enrolled_at');
     }
 
     public function render()
     {
-        $enrollments = $this->getQuery()->paginate(10);
+        $enrollments = $this->activeTab !== 'bulk'
+            ? $this->getQuery()->paginate(10)
+            : collect();
 
-        // Listamos cursos para el select
         $courses = Course::orderBy('title')->get(['id', 'title']);
 
-        // Ya no enviamos $students porque usamos el buscador dinámico
         return view('livewire.admin.enrollment-manager', compact('enrollments', 'courses'));
     }
 }

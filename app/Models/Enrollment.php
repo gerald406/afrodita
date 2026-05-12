@@ -12,11 +12,13 @@ class Enrollment extends Model
         'status',
         'progress_percent',
         'enrolled_at',
-        'price_paid' // Agregado para prevenir mass assignment vulnerability
+        'price_paid', // Agregado para prevenir mass assignment vulnerability
+        'expiration_date', // ← NUEVO
     ];
 
     protected $casts = [
         'enrolled_at' => 'datetime',
+        'expiration_date' => 'datetime', // ← NUEVO
     ];
 
     // --- RELACIONES QUE FALTABAN ---

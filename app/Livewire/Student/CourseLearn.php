@@ -34,12 +34,9 @@ class CourseLearn extends Component
         $user = Auth::user();
         if ($user->role === 'admin') return;
 
-        $isEnrolled = $user->enrollments()
-            ->where('course_id', $this->course->id)
-            ->where('status', 'active')
-            ->exists();
-
-        if ($isEnrolled) return;
+        if ($user->hasActiveEnrollment($this->course->id)) {
+            return;
+        }
 
         $settings = GeneralSetting::first();
         if ($settings && $settings->isFreeModeCurrentlyActive()) {

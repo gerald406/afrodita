@@ -1,7 +1,19 @@
 <x-web-layout>
     <x-authentication-card>
         <x-slot name="logo">
-            <x-authentication-card-logo />
+            {{-- Reemplazo del logo de Jetstream por el logo de la aplicación --}}
+            @if(isset($web_settings) && $web_settings->site_logo)
+                <img src="{{ asset($web_settings->site_logo) }}" alt="{{ $web_settings->site_name }}" class="h-12 w-auto object-contain">
+            @else
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-red-500 to-orange-500 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        {{ substr($web_settings->site_name ?? 'A', 0, 1) }}
+                    </div>
+                    <span class="font-extrabold text-xl text-slate-800 tracking-tight">
+                        {{ $web_settings->site_name ?? 'Afrodita' }}<span class="text-red-500">.</span>
+                    </span>
+                </div>
+            @endif
         </x-slot>
 
         <x-validation-errors class="mb-4" />

@@ -64,6 +64,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         // Panel "Mis Cursos"
         Route::get('/my-courses', [StudentController::class, 'index'])->name('my-courses');
 
+        Route::get('/course/{course:slug}/sections', \App\Livewire\Student\CourseSections::class)
+            ->name('course.sections'); // nombre completo: student.course.sections
+
         // Aula Virtual (Reproductor de Video) - Full Page Livewire
         Route::get('/course/{course:slug}/learn/{lesson?}', CourseLearn::class)->name('course.learn');
 

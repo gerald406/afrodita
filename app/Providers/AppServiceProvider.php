@@ -14,8 +14,9 @@ use App\Models\WebSetting;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Auth\Events\Login;
 use App\Listeners\LogUserLogin;
-
+use App\Models\Enrollment;
 use App\Models\GeneralSetting;          // Tu modelo de configuración
+use App\Observers\EnrollmentObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -64,5 +65,6 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Exception $e) {
             // Evita errores si se ejecuta antes de correr migraciones
         }
+        Enrollment::observe(EnrollmentObserver::class);
     }
 }

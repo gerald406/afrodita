@@ -9,7 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 
@@ -151,6 +152,62 @@
     @endif
 
     @livewireScripts
+
+    {{-- SWEETALERT PARA MENSAJES FLASH --}}
+    @if(session('success') || session('warning') || session('info') || session('error'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let type = 'info';
+            let title = '';
+            let text = '';
+
+            @if(session('success'))
+                type = 'success';
+                title = '¡Éxito!';
+                text = '{{ session('success') }}';
+            @elseif(session('warning'))
+                type = 'warning';
+                title = 'Atención';
+                text = '{{ session('warning') }}';
+            @elseif(session('info'))
+                type = 'info';
+                title = 'Información';
+                text = '{{ session('info') }}';
+            @elseif(session('error'))
+                type = 'error';
+                title = 'Error';
+                text = '{{ session('error') }}';
+            @endif
+
+            Swal.fire({
+                icon: type,
+                title: title,
+                text: text,
+                confirmButtonColor: '#6366f1',
+                background: '#ffffff',
+                timer: type === 'success' ? 4000 : undefined,
+                showConfirmButton: true
+            });
+        });
+    </script>
+    @endif
+
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    @if(session()->has('registration_success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = @json(session('registration_success'));
+            Swal.fire({
+                icon: 'success',
+                title: '¡Registro exitoso!',
+                html: `Hola <strong>${data.name}</strong>, tu cuenta ha sido creada.<br>
+                       Tu contraseña es tu número de DNI: <strong>${data.dni}</strong><br>
+                       Por favor, cámbiala después de iniciar sesión.`,
+                confirmButtonColor: '#4f46e5',
+                confirmButtonText: 'Entendido'
+            });
+        });
+    </script>
+@endif
 </body>
 </html>

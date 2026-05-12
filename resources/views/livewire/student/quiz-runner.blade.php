@@ -3,6 +3,9 @@
     {{-- ══════════════════════════════════════════════════════ --}}
     {{-- PANTALLA DE RESULTADOS                                 --}}
     {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- PANTALLA DE RESULTADOS                                 --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
     @if($isFinished)
 
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden text-center">
@@ -25,15 +28,19 @@
                     </div>
                     <h2 class="text-3xl font-extrabold text-white">Sigue intentando</h2>
                     <p class="mt-1 text-red-100 text-lg">
-                        Necesitas {{ $quiz->passing_score }}% para aprobar
+                        {{-- 🛠️ FIX: Puntos naturales en lugar de porcentaje --}}
+                        Necesitas {{ round($quiz->passing_score) }} puntos para aprobar
                     </p>
                 @endif
 
-                {{-- Puntaje circular --}}
+                {{-- Puntaje central --}}
                 <div class="mt-6 inline-flex flex-col items-center bg-white/20 rounded-2xl px-8 py-4">
-                    <span class="text-6xl font-black text-white">{{ $score }}%</span>
+                    <span class="text-6xl font-black text-white">
+                        {{-- 🛠️ FIX: Puntos obtenidos / Total de puntos --}}
+                        {{ round($score) }} <span class="text-3xl text-white/70">/ {{ round($totalPoints) }}</span>
+                    </span>
                     <span class="text-white/80 text-sm uppercase tracking-widest mt-1">
-                        Puntaje Final
+                        Puntos Acumulados
                     </span>
                 </div>
             </div>

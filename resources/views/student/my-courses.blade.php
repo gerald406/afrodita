@@ -13,29 +13,31 @@
 
     <div class="py-12 bg-slate-50 min-h-screen">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            @if(session('success'))
-                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm mb-6" role="alert">
-                    <p class="font-bold">¡Éxito!</p>
-                    <p>{{ session('success') }}</p>
-                </div>
-            @endif
+        
 
             @if($enrollments->count() > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach($enrollments as $enrollment)
                         @php
+                            // 1. Obtener el curso desde la matrícula (ya está cargado)
                             $course = $enrollment->course;
-                            // [CORRECCIÓN] Usamos el método del usuario para asegurar el cálculo correcto
+                            
+                            // 2. Verificar si la matrícula está expirada (si tiene fecha de expiración)
+                            $isExpired = $enrollment->expiration_date && $enrollment->expiration_date->isPast();
+                            
+                            // 3. Calcular progreso usando el método del usuario (recibe el modelo Course)
                             $progress = Auth::user()->courseProgress($course);
                         @endphp
 
+                        @if($isExpired)
+                            <div class="bg-red-100 text-red-700 p-2 rounded mb-2 text-xs">Este curso ha expirado. Contacta al administrador.</div>
+                        @endif
+
                         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col h-full group">
-                            
+                            <!-- Imagen del curso -->
                             <div class="relative h-48 overflow-hidden">
-                                <img src="{{ $course->image_path }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                                <img src="{{ $course->image_path }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="{{ $course->title }}">
                                 <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors"></div>
-                                
                                 <div class="absolute top-3 right-3">
                                     @if($progress == 100)
                                         <span class="bg-green-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-lg">COMPLETADO</span>
@@ -53,7 +55,9 @@
                                         {{ $course->title }}
                                     </h3>
                                     <div class="flex items-center gap-2 text-xs text-slate-500">
-                                        <img src="{{ $course->teacher->profile_photo_url }}" class="w-5 h-5 rounded-full border border-slate-200">
+                                        @if($course->teacher->profile_photo_url)
+                                            <img src="{{ $course->teacher->profile_photo_url }}" class="w-5 h-5 rounded-full border border-slate-200">
+                                        @endif
                                         <span>{{ $course->teacher->name }}</span>
                                     </div>
                                 </div>
@@ -68,16 +72,20 @@
                                             style="width: {{ $progress }}%"></div>
                                     </div>
 
+                                    {{-- Botón de acción según progreso --}}
                                     @if($progress == 0)
-                                        <a href="{{ route('student.course.learn', $course) }}" class="block w-full py-3 text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition shadow-lg shadow-indigo-200">
+                                        <a href="{{ route('student.course.sections', $course) }}"
+                                        class="block w-full py-3 text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition shadow-lg shadow-indigo-200">
                                             <i class="fas fa-play mr-2"></i> Iniciar Curso
                                         </a>
                                     @elseif($progress < 100)
-                                        <a href="{{ route('student.course.learn', $course) }}" class="block w-full py-3 text-center bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow-lg shadow-amber-200">
+                                        <a href="{{ route('student.course.sections', $course) }}"
+                                        class="block w-full py-3 text-center bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow-lg shadow-amber-200">
                                             <i class="fas fa-forward mr-2"></i> Continuar Curso
                                         </a>
                                     @else
-                                        <a href="{{ route('student.course.learn', $course) }}" class="block w-full py-3 text-center bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition shadow-lg shadow-green-200">
+                                        <a href="{{ route('student.course.sections', $course) }}"
+                                        class="block w-full py-3 text-center bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition shadow-lg shadow-green-200">
                                             <i class="fas fa-redo mr-2"></i> Repasar Curso
                                         </a>
                                     @endif
@@ -91,6 +99,17 @@
                     {{ $enrollments->links() }}
                 </div>
             @else
+                {{-- ALERTA VERDE DE BIENVENIDA --}}
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-800 p-4 rounded-xl shadow-sm mb-1" role="alert">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-0.5"></i>
+                        <div>
+                            <p class="font-bold text-green-800">¡BIENVENIDO(A)! AL GRUPO YACHAY VIRTUAL</p>
+                            <p class="text-sm">Su registro fue exitoso. Ya puede explorar y adquirir nuestras aulas virtuales.</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="text-center py-24 bg-white rounded-3xl border border-dashed border-slate-200">
                     <div class="bg-indigo-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-indigo-500 text-4xl animate-bounce">
                         <i class="fas fa-graduation-cap"></i>

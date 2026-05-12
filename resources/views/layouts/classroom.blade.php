@@ -23,6 +23,22 @@
         @livewireScripts
         
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        @if(session()->has('registration_success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = @json(session('registration_success'));
+            Swal.fire({
+                icon: 'success',
+                title: '¡Registro exitoso!',
+                html: `Hola <strong>${data.name}</strong>, tu cuenta ha sido creada.<br>
+                       Tu contraseña es tu número de DNI: <strong>${data.dni}</strong><br>
+                       Por favor, cámbiala después de iniciar sesión.`,
+                confirmButtonColor: '#4f46e5',
+                confirmButtonText: 'Entendido'
+            });
+        });
+    </script>
+@endif
         
         <script>
             // Listener global para notificaciones Toast
@@ -61,5 +77,6 @@
                 });
             });
         </script>
+        
     </body>
 </html>

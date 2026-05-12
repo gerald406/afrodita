@@ -103,15 +103,25 @@ class User extends Authenticatable
     // --- Helpers de Progreso ---
 
     /**
-     * Verifica si el usuario tiene una matrícula activa en el curso especificado.
-     * Usado por CoursePolicy para autorización de acceso al contenido.
+     * Verifica si el usuario tiene una matrícula activa y no expirada en el curso.
      */
     public function hasActiveEnrollment($courseId): bool
     {
-        return $this->enrollments()
+        $enrollment = $this->enrollments()
             ->where('course_id', $courseId)
-            ->whereIn('status', ['active', 'completed'])
-            ->exists();
+            ->where('status', 'active')
+            ->first();
+
+        if (!$enrollment) {
+            return false;
+        }
+
+        // Si tiene fecha de expiración y ya pasó, denegar acceso
+        if ($enrollment->expiration_date && $enrollment->expiration_date->isPast()) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
