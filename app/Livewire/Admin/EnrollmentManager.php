@@ -364,7 +364,13 @@ class EnrollmentManager extends Component
             })
             ->when(
                 $this->search,
-            fn($q) => $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$this->search}%")->orWhere('email', 'like', "%{$this->search}%"))
+            fn($q) => $q->whereHas(
+                'user',
+                fn($u) => $u
+                    ->where('name', 'like', "%{$this->search}%")
+                    ->orWhere('email', 'like', "%{$this->search}%")
+                    ->orWhere('dni', 'like', "%{$this->search}%")  // ← NUEVA LÍNEA
+            )
             )
             ->latest('enrolled_at');
     }

@@ -61,7 +61,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex gap-4 flex-1">
                 <div class="relative w-full sm:w-64">
-                    <input wire:model.live.debounce.300ms="search" type="text" class="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Buscar estudiante...">
+                    <input wire:model.live.debounce.300ms="search" type="text" class="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Buscar por nombre, correo o DNI...">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400"><i class="fas fa-search"></i></div>
                 </div>
                 @if($activeTab === 'active')

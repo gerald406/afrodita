@@ -8,7 +8,7 @@
                 </div>
                 <input wire:model.live.debounce.300ms="search" type="text" 
                        class="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" 
-                       placeholder="Buscar nombre o correo...">
+                       placeholder="Buscar nombre o correo o DNI...">
             </div>
 
             <select wire:model.live="roleFilter" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
