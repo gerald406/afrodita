@@ -22,6 +22,7 @@ use App\Livewire\Admin\QuizList;
 use App\Livewire\Admin\QuizForm;
 use App\Livewire\Admin\QuizBuilder;
 use App\Livewire\Admin\QuizGrades;
+use App\Livewire\Student\SimulacrosList;
 
 /*
 |--------------------------------------------------------------------------
@@ -63,6 +64,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
         // Panel "Mis Cursos"
         Route::get('/my-courses', [StudentController::class, 'index'])->name('my-courses');
+        // Módulo de Simulacros Estudiante
+        Route::get('/simulacros', SimulacrosList::class)->name('simulacros');
 
         Route::get('/course/{course:slug}/sections', \App\Livewire\Student\CourseSections::class)
             ->name('course.sections'); // nombre completo: student.course.sections

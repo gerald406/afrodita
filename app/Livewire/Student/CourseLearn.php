@@ -16,6 +16,18 @@ class CourseLearn extends Component
     public $currentLesson;
     public $activeTab = 'options';
 
+    /* public function mount(Course $course, $lesson = null)
+    {
+        $this->course = $course;
+        $this->authorizeAccess();
+
+        if ($lesson) {
+            $this->currentLesson = Lesson::whereIn('course_section_id', $course->sections->pluck('id'))
+                ->findOrFail($lesson);
+        } else {
+            $this->currentLesson = $course->lessons->sortBy('sort_order')->first();
+        }
+    } */
     public function mount(Course $course, $lesson = null)
     {
         $this->course = $course;
@@ -26,6 +38,17 @@ class CourseLearn extends Component
                 ->findOrFail($lesson);
         } else {
             $this->currentLesson = $course->lessons->sortBy('sort_order')->first();
+        }
+
+        // 🛠️ FIX CRÍTICO: Verificar si el curso realmente tiene contenido
+        if (!$this->currentLesson) {
+            // Si el curso está vacío, redirigimos al estudiante de vuelta al temario
+            // Así evitamos el error fatal (Pantalla Blanca/500) en la vista Blade.
+            return redirect()->route('student.course.sections', $this->course->slug);
+
+            // Alternativa: Si prefieres mostrar un error 404 estricto, 
+            // puedes borrar el return de arriba y descomentar la línea de abajo:
+            // abort(404, 'Este curso aún no tiene clases publicadas. Por favor, espera a que el instructor suba el contenido.');
         }
     }
 

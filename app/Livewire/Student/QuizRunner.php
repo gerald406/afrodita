@@ -39,7 +39,35 @@ class QuizRunner extends Component
             abort(403, 'No tienes acceso a este examen porque tu suscripción ha expirado o no estás matriculado.');
         }
 
-        // ... resto del código
+        // 2. 🛠️ FIX: CARGAR LAS PREGUNTAS DEL EXAMEN
+        $query = $this->quiz->questions()->with('answers');
+
+        // Aplicar orden aleatorio si está configurado
+        if ($this->quiz->is_randomized) {
+            $query->inRandomOrder();
+        } else {
+            $query->orderBy('sort_order', 'asc');
+        }
+
+        // Limitar la cantidad de preguntas mostradas
+        if ($this->quiz->questions_to_show > 0) {
+            $this->questions = $query->take($this->quiz->questions_to_show)->get();
+        } else {
+            $this->questions = $query->get();
+        }
+
+        // Seguridad: Si el examen no tiene preguntas, evitar que el alumno entre
+        if ($this->questions->isEmpty()) {
+            abort(404, 'Este examen aún no tiene preguntas configuradas.');
+        }
+
+        // 3. 🛠️ FIX: CALCULAR EL TOTAL DE PUNTOS POSIBLES
+        // Esto soluciona la variable nula en la pantalla de resultados final
+        $this->totalPoints = $this->questions->sum('points');
+
+        // 4. 🛠️ FIX: INICIAR EL ESTADO DEL INTENTO
+        // Llamamos a la función que recupera un examen en pausa o crea uno nuevo
+        $this->initializeState();
     }
 
     public function initializeState()
@@ -198,7 +226,10 @@ class QuizRunner extends Component
 
     public function backToCourse()
     {
-        return redirect()->route('student.my-courses');
+        // 🛠️ FIX: Redirigimos al temario del curso exacto usando el slug
+        return redirect()->route('student.course.sections', [
+            'course' => $this->quiz->course->slug
+        ]);
     }
 
     public function render()

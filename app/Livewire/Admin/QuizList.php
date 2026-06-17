@@ -17,7 +17,7 @@ class QuizList extends Component
         $this->resetPage();
     }
 
-    public function deleteQuiz($id)
+    /* public function deleteQuiz($id)
     {
         $quiz = Quiz::find($id);
         if ($quiz) {
@@ -27,6 +27,17 @@ class QuizList extends Component
                 'title' => 'Examen eliminado correctamente'
             ]);
         }
+    } */
+
+    public function deleteQuiz($id)
+    {
+        $quiz = Quiz::findOrFail($id);
+        $quiz->delete();
+
+        $this->dispatch('swal:toast', [
+            'type' => 'success',
+            'title' => 'Examen enviado a la papelera correctamente'
+        ]);
     }
 
     public function render()

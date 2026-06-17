@@ -36,6 +36,11 @@
                         <span>Mi Aula</span>
                         <i class="fas fa-arrow-right ml-auto text-xs opacity-70"></i>
                     </a>
+                    <a href="{{ route('student.simulacros') }}" 
+                       class="flex items-center gap-3 px-4 py-3 mt-1 rounded-xl {{ request()->routeIs('student.simulacros') ? 'bg-amber-50 text-amber-600 font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }} transition-colors">
+                        <i class="fas fa-file-signature {{ request()->routeIs('student.simulacros') ? 'text-amber-500' : 'text-slate-400' }} w-5 text-center"></i>
+                        <span>Simulacros</span>
+                    </a>
                 @endauth
 
                 <a href="{{ route('courses.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('courses.index') ? 'bg-red-50 text-red-600 font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }} transition-colors">

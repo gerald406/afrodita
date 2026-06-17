@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained()->cascadeOnDelete();
 
             // Texto de la opción
-            $table->string('answer_text');
+            $table->text('answer_text');
 
             // ¿Es esta la respuesta correcta?
             $table->boolean('is_correct')->default(false);

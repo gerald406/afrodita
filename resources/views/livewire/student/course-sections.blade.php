@@ -7,7 +7,7 @@
     class="min-h-screen bg-slate-900 text-white font-sans"
     x-data="courseSections()"
     @keydown.escape.window="closeVideo()"
->
+    >
 
     {{-- ══════════════════════════════════════════════════════ --}}
     {{-- HEADER FIJO                                            --}}
@@ -31,19 +31,13 @@
             </h1>
         </div>
 
-        {{-- Lado Derecho: Botón de Simulacros --}}
-        {{-- Lado Derecho: Botón de Simulacros --}}
-<div class="flex-shrink-0 ml-4">
-    {{-- Verificamos que el curso tenga al menos un quiz publicado --}}
-    @if($course->quizzes()->where('status', 'published')->exists()) 
-        {{-- CAMBIO AQUÍ: Usamos $course->slug en lugar de $course->id --}}
-        <a href="{{ route('student.course.quizzes', $course->slug) }}" 
-           class="group relative flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-gradient-to-r from-amber-500 to-orange-600 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-all hover:scale-105">
-            <i class="fas fa-stopwatch group-hover:animate-pulse"></i>
-            <span class="tracking-wide">Simulacros</span>
-        </a>
-    @endif
-</div>
+        {{-- Lado Derecho: Botón de Exámenes 👈 NUEVO --}}
+        <div class="flex items-center">
+            <button @click="showQuizzesModal = true" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-lg shadow-indigo-500/20 flex items-center gap-2">
+                <i class="fas fa-clipboard-list"></i>
+                <span class="hidden sm:inline">Exámenes</span>
+            </button>
+        </div>
 
     </div>
 
@@ -365,6 +359,106 @@
     </div>
 
     {{-- ══════════════════════════════════════════════════════ --}}
+    {{-- MODAL DE EXÁMENES (Alpine.js)                          --}}
+    {{-- ══════════════════════════════════════════════════════ --}}
+    <div x-show="showQuizzesModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
+        <div x-show="showQuizzesModal" x-transition.opacity class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+        
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div x-show="showQuizzesModal" 
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                @click.away="showQuizzesModal = false"
+                class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl p-6 relative">
+                
+                <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-4">
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-tasks text-indigo-500"></i> Exámenes del Curso
+                    </h3>
+                    <button @click="showQuizzesModal = false" class="text-slate-400 hover:text-white transition">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
+                    {{-- @forelse($this->courseQuizzes as $quiz) --}}
+                    @forelse($quizzes as $quiz)
+                        <div class="bg-slate-800/50 rounded-xl p-5 border {{ $quiz->best_attempt ? 'border-indigo-500/30' : 'border-slate-700' }} flex flex-col md:flex-row justify-between items-start md:items-center gap-6 transition hover:bg-slate-800">
+                            
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h4 class="text-lg font-bold text-white">{{ $quiz->title }}</h4>
+                                    @if($quiz->is_available)
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Disponible</span>
+                                    @else
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">No Disponible</span>
+                                    @endif
+                                </div>
+                                
+                                <p class="text-sm text-slate-400 mb-4">{{ $quiz->description ?? 'Sin instrucciones previas.' }}</p>
+
+                                <div class="flex flex-wrap gap-4 text-xs font-medium text-slate-300">
+                                    <div class="flex items-center gap-1">
+                                        <i class="fas fa-clock text-slate-500"></i> {{ $quiz->duration_minutes > 0 ? $quiz->duration_minutes . ' min' : 'Sin límite' }}
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <i class="fas fa-bullseye text-slate-500"></i> Nota min: {{ $quiz->passing_score }} pts
+                                    </div>
+                                    @if($quiz->max_attempts > 0)
+                                    <div class="flex items-center gap-1">
+                                        <i class="fas fa-redo text-slate-500"></i> Intentos: {{ $quiz->attempts_count }} / {{ $quiz->max_attempts }}
+                                    </div>
+                                    @endif
+                                    @if($quiz->availability_message)
+                                    <div class="flex items-center gap-1 text-amber-400">
+                                        <i class="fas fa-calendar-alt"></i> {{ $quiz->availability_message }}
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-start md:items-end gap-3 min-w-[200px] w-full md:w-auto">
+                                @if($quiz->best_attempt)
+                                    <div class="text-left md:text-right w-full">
+                                        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-lg {{ $quiz->best_attempt->is_passed ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20' }} border w-full justify-between md:justify-end">
+                                            <div class="text-left">
+                                                <span class="block text-[10px] font-semibold uppercase tracking-wider opacity-70">Calificación Máxima</span>
+                                                <span class="block text-xl font-bold leading-none mt-1">{{ $quiz->best_attempt->score_obtained }} <span class="text-sm font-normal">pts</span></span>
+                                            </div>
+                                            <i class="fas {{ $quiz->best_attempt->is_passed ? 'fa-check-circle' : 'fa-times-circle' }} text-2xl opacity-80"></i>
+                                        </div>
+                                        <p class="text-xs text-slate-500 mt-2">
+                                            <i class="fas fa-history mr-1"></i> Rendido el {{ $quiz->best_attempt->completed_at->format('d/m/Y') }}
+                                        </p>
+                                    </div>
+                                @endif
+
+                                @if($quiz->is_available)
+                                    <a href="{{ route('student.quiz.show', $quiz->id) }}" class="bg-indigo-600 hover:bg-indigo-500 text-white w-full py-2.5 px-4 rounded-lg text-center text-sm font-bold transition flex items-center justify-center gap-2 mt-2">
+                                        {{ $quiz->last_attempt && $quiz->last_attempt->status === 'in_progress' ? 'Continuar Intento' : 'Rendir Examen' }} <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-10 px-4">
+                            <div class="bg-slate-800/50 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-folder-open text-3xl text-slate-600"></i>
+                            </div>
+                            <h4 class="text-lg font-medium text-slate-300">Aún no hay exámenes</h4>
+                            <p class="text-slate-500 text-sm mt-1">El instructor no ha publicado evaluaciones para este curso.</p>
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════════════════════════ --}}
     {{-- MODAL DE VIDEO (Alpine.js — fullscreen)               --}}
     {{-- ══════════════════════════════════════════════════════ --}}
     <div
@@ -377,7 +471,7 @@
         x-transition:leave-end="opacity-0"
         class="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-sm"
         style="display:none"
-    >
+        >
 
     
         <div class="flex items-center justify-between px-4 sm:px-6 py-4
@@ -414,95 +508,97 @@
     {{-- JAVASCRIPT: Alpine + Intersection Observer             --}}
     {{-- ══════════════════════════════════════════════════════ --}}
     <script>
-    function courseSections() {
-        return {
-            modal: {
-                open:  false,
-                title: ''
-            },
+        function courseSections() {
+            return {
+                showQuizzesModal: false, // 👈 AÑADIR ESTA LÍNEA
 
-            openVideo(videoUrl, title) {
-                console.log('[DEBUG] openVideo called');
-                console.log('[DEBUG] videoUrl recibida:', videoUrl);
-                console.log('[DEBUG] title:', title);
+                modal: {
+                    open:  false,
+                    title: ''
+                },
 
-                if (!videoUrl) {
-                    console.error('[DEBUG] No video URL');
-                    return;
-                }
+                openVideo(videoUrl, title) {
+                    console.log('[DEBUG] openVideo called');
+                    console.log('[DEBUG] videoUrl recibida:', videoUrl);
+                    console.log('[DEBUG] title:', title);
 
-                let src = videoUrl;
+                    if (!videoUrl) {
+                        console.error('[DEBUG] No video URL');
+                        return;
+                    }
 
-                // Agregar autoplay y mute para que se reproduzca automáticamente
-                if (src.includes('youtube.com/embed')) {
-                    // YouTube: necesitamos mute=1 para autoplay
-                    let separator = src.includes('?') ? '&' : '?';
-                    src += separator + 'autoplay=1&mute=1&rel=0';
-                    console.log('[DEBUG] YouTube URL final:', src);
-                } else if (src.includes('vimeo.com')) {
-                    // Vimeo: muted=1
-                    let separator = src.includes('?') ? '&' : '?';
-                    src += separator + 'autoplay=1&muted=1';
-                    console.log('[DEBUG] Vimeo URL final:', src);
-                } else {
-                    console.warn('[DEBUG] Dominio no reconocido:', src);
-                }
+                    let src = videoUrl;
 
-                // Primero asignar título y abrir modal
-                this.modal.title = title;
-                this.modal.open = true;
-                document.body.classList.add('overflow-hidden');
-
-                // Esperar a que termine la transición CSS (350ms)
-                setTimeout(() => {
-                    const iframeEl = document.getElementById('modal-video-iframe');
-                    if (iframeEl) {
-                        iframeEl.src = src;
-                        console.log('[DEBUG] iframe.src asignado:', iframeEl.src);
+                    // Agregar autoplay y mute para que se reproduzca automáticamente
+                    if (src.includes('youtube.com/embed')) {
+                        // YouTube: necesitamos mute=1 para autoplay
+                        let separator = src.includes('?') ? '&' : '?';
+                        src += separator + 'autoplay=1&mute=1&rel=0';
+                        console.log('[DEBUG] YouTube URL final:', src);
+                    } else if (src.includes('vimeo.com')) {
+                        // Vimeo: muted=1
+                        let separator = src.includes('?') ? '&' : '?';
+                        src += separator + 'autoplay=1&muted=1';
+                        console.log('[DEBUG] Vimeo URL final:', src);
                     } else {
-                        console.error('[DEBUG] No se encontró el iframe #modal-video-iframe');
+                        console.warn('[DEBUG] Dominio no reconocido:', src);
                     }
-                }, 350);
-            },
 
-            closeVideo() {
-                const iframeEl = document.getElementById('modal-video-iframe');
-                if (iframeEl) iframeEl.src = '';
+                    // Primero asignar título y abrir modal
+                    this.modal.title = title;
+                    this.modal.open = true;
+                    document.body.classList.add('overflow-hidden');
 
-                this.modal.open  = false;
-                this.modal.title = '';
-                document.body.classList.remove('overflow-hidden');
-            }
-        };
-    }
+                    // Esperar a que termine la transición CSS (350ms)
+                    setTimeout(() => {
+                        const iframeEl = document.getElementById('modal-video-iframe');
+                        if (iframeEl) {
+                            iframeEl.src = src;
+                            console.log('[DEBUG] iframe.src asignado:', iframeEl.src);
+                        } else {
+                            console.error('[DEBUG] No se encontró el iframe #modal-video-iframe');
+                        }
+                    }, 350);
+                },
 
-    document.addEventListener('livewire:initialized', () => {
-        function setupObserver() {
-            const trigger = document.getElementById('load-more-trigger');
-            if (!trigger) return;
+                closeVideo() {
+                    const iframeEl = document.getElementById('modal-video-iframe');
+                    if (iframeEl) iframeEl.src = '';
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        observer.disconnect();
-                        @this.call('loadMore');
-                    }
-                });
-            }, {
-                root:       null,
-                threshold:  0.1,
-                rootMargin: '100px'
-            });
-
-            observer.observe(trigger);
+                    this.modal.open  = false;
+                    this.modal.title = '';
+                    document.body.classList.remove('overflow-hidden');
+                }
+            };
         }
 
-        setupObserver();
+        document.addEventListener('livewire:initialized', () => {
+            function setupObserver() {
+                const trigger = document.getElementById('load-more-trigger');
+                if (!trigger) return;
 
-        Livewire.hook('commit', ({ succeed }) => {
-            succeed(() => setTimeout(setupObserver, 150));
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            observer.disconnect();
+                            @this.call('loadMore');
+                        }
+                    });
+                }, {
+                    root:       null,
+                    threshold:  0.1,
+                    rootMargin: '100px'
+                });
+
+                observer.observe(trigger);
+            }
+
+            setupObserver();
+
+            Livewire.hook('commit', ({ succeed }) => {
+                succeed(() => setTimeout(setupObserver, 150));
+            });
         });
-    });
     </script>
 
     <style>
