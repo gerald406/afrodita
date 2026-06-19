@@ -30,7 +30,7 @@
                     {{-- Detalles técnicos --}}
                     <div class="flex flex-wrap gap-3 text-xs text-slate-500 mb-6 font-medium">
                         <div class="flex items-center gap-1"><i class="fas fa-clock"></i> {{ $quiz->duration_minutes > 0 ? $quiz->duration_minutes . ' min' : 'Sin límite' }}</div>
-                        <div class="flex items-center gap-1"><i class="fas fa-bullseye"></i> Nota min: {{ $quiz->passing_score }}</div>
+                        <div class="flex items-center gap-1"><i class="fas fa-bullseye"></i> Porcentaje min: {{ $quiz->passing_score }} %</div>
                         @if($quiz->max_attempts > 0)
                             <div class="flex items-center gap-1"><i class="fas fa-redo"></i> Intentos: {{ $quiz->attempts_count }}/{{ $quiz->max_attempts }}</div>
                         @endif

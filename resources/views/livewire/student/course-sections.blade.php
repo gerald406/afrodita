@@ -406,7 +406,7 @@
                                         <i class="fas fa-clock text-slate-500"></i> {{ $quiz->duration_minutes > 0 ? $quiz->duration_minutes . ' min' : 'Sin límite' }}
                                     </div>
                                     <div class="flex items-center gap-1">
-                                        <i class="fas fa-bullseye text-slate-500"></i> Nota min: {{ $quiz->passing_score }} pts
+                                        <i class="fas fa-bullseye text-slate-500"></i> Porcentaje min: {{ $quiz->passing_score }} %
                                     </div>
                                     @if($quiz->max_attempts > 0)
                                     <div class="flex items-center gap-1">
@@ -422,6 +422,8 @@
                             </div>
 
                             <div class="flex flex-col items-start md:items-end gap-3 min-w-[200px] w-full md:w-auto">
+    
+                                {{-- Tarjeta de Calificación (Se mantiene intacta) --}}
                                 @if($quiz->best_attempt)
                                     <div class="text-left md:text-right w-full">
                                         <div class="inline-flex items-center gap-3 px-4 py-2 rounded-lg {{ $quiz->best_attempt->is_passed ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20' }} border w-full justify-between md:justify-end">
@@ -432,16 +434,55 @@
                                             <i class="fas {{ $quiz->best_attempt->is_passed ? 'fa-check-circle' : 'fa-times-circle' }} text-2xl opacity-80"></i>
                                         </div>
                                         <p class="text-xs text-slate-500 mt-2">
-                                            <i class="fas fa-history mr-1"></i> Rendido el {{ $quiz->best_attempt->completed_at->format('d/m/Y') }}
+                                            <i class="fas fa-history mr-1"></i> Rendido el {{ \Carbon\Carbon::parse($quiz->best_attempt->completed_at)->format('d/m/Y') }}
                                         </p>
                                     </div>
                                 @endif
 
-                                @if($quiz->is_available)
-                                    <a href="{{ route('student.quiz.show', $quiz->id) }}" class="bg-indigo-600 hover:bg-indigo-500 text-white w-full py-2.5 px-4 rounded-lg text-center text-sm font-bold transition flex items-center justify-center gap-2 mt-2">
-                                        {{ $quiz->last_attempt && $quiz->last_attempt->status === 'in_progress' ? 'Continuar Intento' : 'Rendir Examen' }} <i class="fas fa-arrow-right"></i>
-                                    </a>
-                                @endif
+                                {{-- ════════════════════════════════════════════════════════════ --}}
+                                {{-- SISTEMA DE BOTONES INTELIGENTES (UX/UI OPTIMIZED)            --}}
+                                {{-- ════════════════════════════════════════════════════════════ --}}
+                                <div class="w-full mt-1 flex flex-col gap-2">
+                                    @php
+                                        $hasCompleted = $quiz->attempts_count > 0;
+                                        $isInProgress = $quiz->last_attempt && $quiz->last_attempt->status === 'in_progress';
+                                    @endphp
+
+                                    @if($hasCompleted)
+                                        {{-- 1. Ya tiene intentos: Mostrar botón de acceso a la Retroalimentación --}}
+                                        <a href="{{ route('student.quiz.show', $quiz->id) }}" 
+                                        class="bg-teal-600 hover:bg-teal-500 text-white w-full py-2 px-4 rounded-lg text-center text-sm font-bold transition flex items-center justify-center gap-2 shadow-md">
+                                            <i class="fas fa-clipboard-check"></i> Ver Retroalimentación
+                                        </a>
+
+                                        {{-- Opciones secundarias si ya completó al menos uno --}}
+                                        @if($isInProgress)
+                                            <a href="{{ route('student.quiz.show', $quiz->id) }}" 
+                                            class="bg-amber-600 hover:bg-amber-500 text-white w-full py-2 px-4 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-2">
+                                                <i class="fas fa-play-circle"></i> Continuar nuevo intento
+                                            </a>
+                                        @elseif($quiz->is_available)
+                                            <a href="{{ route('student.quiz.show', $quiz->id) }}" 
+                                            class="bg-slate-700 hover:bg-slate-600 text-white w-full py-2 px-4 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-2 border border-slate-600">
+                                                <i class="fas fa-redo"></i> Intentar de nuevo
+                                            </a>
+                                        @endif
+
+                                    @else
+                                        {{-- 2. No tiene exámenes finalizados --}}
+                                        @if($isInProgress)
+                                            <a href="{{ route('student.quiz.show', $quiz->id) }}" 
+                                            class="bg-amber-600 hover:bg-amber-500 text-white w-full py-2.5 px-4 rounded-lg text-center text-sm font-bold transition flex items-center justify-center gap-2 shadow-md">
+                                                <i class="fas fa-play-circle"></i> Continuar Intento
+                                            </a>
+                                        @elseif($quiz->is_available)
+                                            <a href="{{ route('student.quiz.show', $quiz->id) }}" 
+                                            class="bg-indigo-600 hover:bg-indigo-500 text-white w-full py-2.5 px-4 rounded-lg text-center text-sm font-bold transition flex items-center justify-center gap-2 shadow-md">
+                                                Rendir Examen <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        @endif
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     @empty

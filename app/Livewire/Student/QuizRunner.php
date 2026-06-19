@@ -6,7 +6,6 @@ use Livewire\Component;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizAttemptAnswer;
-use App\Models\QuestionAnswer;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -24,22 +23,21 @@ class QuizRunner extends Component
 
     public $attemptsCount     = 0;
     public $remainingAttempts = 0;
+    public $totalPoints = 0;
 
-    // En app/Livewire/Student/QuizRunner.php
-
-    public $totalPoints = 0; // Nueva propiedad
+    public bool $isPassed = false;
+    public bool $showFeedback = false;
 
     public function mount(Quiz $quiz)
     {
         $user = Auth::user();
-        $course = $quiz->course; // Asume relación belongsTo en Quiz
+        $course = $quiz->course;
 
-        // Validar acceso al curso (expirado o sin matrícula)
+        // Validar acceso al curso
         if (!$user->hasActiveEnrollment($course->id) && $user->role !== 'admin') {
             abort(403, 'No tienes acceso a este examen porque tu suscripción ha expirado o no estás matriculado.');
         }
 
-        // 2. 🛠️ FIX: CARGAR LAS PREGUNTAS DEL EXAMEN
         $query = $this->quiz->questions()->with('answers');
 
         // Aplicar orden aleatorio si está configurado
@@ -49,24 +47,16 @@ class QuizRunner extends Component
             $query->orderBy('sort_order', 'asc');
         }
 
-        // Limitar la cantidad de preguntas mostradas
-        if ($this->quiz->questions_to_show > 0) {
-            $this->questions = $query->take($this->quiz->questions_to_show)->get();
-        } else {
-            $this->questions = $query->get();
-        }
+        // 🛠️ FIX OPCIÓN B: Ignorar 'questions_to_show' y forzar a traer TODAS las preguntas
+        $this->questions = $query->get();
 
-        // Seguridad: Si el examen no tiene preguntas, evitar que el alumno entre
         if ($this->questions->isEmpty()) {
             abort(404, 'Este examen aún no tiene preguntas configuradas.');
         }
 
-        // 3. 🛠️ FIX: CALCULAR EL TOTAL DE PUNTOS POSIBLES
-        // Esto soluciona la variable nula en la pantalla de resultados final
+        // Calcular el total de puntos posibles
         $this->totalPoints = $this->questions->sum('points');
 
-        // 4. 🛠️ FIX: INICIAR EL ESTADO DEL INTENTO
-        // Llamamos a la función que recupera un examen en pausa o crea uno nuevo
         $this->initializeState();
     }
 
@@ -80,6 +70,7 @@ class QuizRunner extends Component
         if ($this->currentAttempt) {
             $this->currentQuestionIndex = $this->currentAttempt->current_question_index;
 
+            // Hidratar respuestas de un intento en progreso
             foreach ($this->currentAttempt->answers as $ans) {
                 $this->selectedAnswers[$ans->question_id] = $ans->question_answer_id;
             }
@@ -94,6 +85,11 @@ class QuizRunner extends Component
                 $this->currentAttempt = $lastAttempt;
                 $this->score          = $lastAttempt->score_obtained;
                 $this->isFinished     = true;
+
+                // 🛠️ FIX RETROALIMENTACIÓN: Hidratar las respuestas del intento finalizado
+                foreach ($lastAttempt->answers as $ans) {
+                    $this->selectedAnswers[$ans->question_id] = $ans->question_answer_id;
+                }
             } else {
                 $this->startNewAttempt();
             }
@@ -123,6 +119,7 @@ class QuizRunner extends Component
         $this->selectedAnswers      = [];
         $this->isFinished           = false;
         $this->score                = 0;
+        $this->showFeedback         = false;
     }
 
     public function refreshAttemptsCount()
@@ -141,10 +138,25 @@ class QuizRunner extends Component
         return $this->questions[$this->currentQuestionIndex] ?? null;
     }
 
-    // FIX: calcula cuántas preguntas ya fueron respondidas (para barra de progreso real)
     public function getAnsweredCountProperty(): int
     {
         return count($this->selectedAnswers);
+    }
+
+    public function getScorePercentageProperty(): int
+    {
+        if ($this->totalPoints <= 0) return 0;
+        return min(100, round(($this->score / $this->totalPoints) * 100));
+    }
+
+    public function getPassingPercentageProperty(): int
+    {
+        return (int) ($this->quiz->passing_score ?? 0);
+    }
+
+    public function toggleFeedback()
+    {
+        $this->showFeedback = !$this->showFeedback;
     }
 
     public function nextQuestion()
@@ -192,7 +204,6 @@ class QuizRunner extends Component
     {
         if (!$this->currentAttempt || $this->currentAttempt->status !== 'in_progress') return;
 
-        // 🛠️ FIX: Inicializamos la variable para sumar los PUNTOS, no la cantidad de respuestas
         $totalScore = 0;
 
         foreach ($this->questions as $question) {
@@ -200,16 +211,18 @@ class QuizRunner extends Component
             if ($userAnswerId) {
                 $selectedOption = $question->answers->firstWhere('id', $userAnswerId);
                 if ($selectedOption?->is_correct) {
-                    // 🛠️ FIX CRÍTICO: Sumamos los puntos reales que vale la pregunta
                     $totalScore += $question->points;
                 }
             }
         }
 
+        $achievedPercentage = $this->totalPoints > 0 ? ($totalScore / $this->totalPoints) * 100 : 0;
+        $isPassed = $achievedPercentage >= $this->passingPercentage;
+
         $this->currentAttempt->update([
             'completed_at'           => Carbon::now(),
-            'score_obtained'         => $totalScore, // Guardamos los puntos totales acumulados
-            'is_passed'              => $totalScore >= $this->quiz->passing_score, // Ahora la comparación será justa
+            'score_obtained'         => $totalScore,
+            'is_passed'              => $isPassed,
             'status'                 => 'completed',
             'current_question_index' => 0,
         ]);
@@ -226,7 +239,6 @@ class QuizRunner extends Component
 
     public function backToCourse()
     {
-        // 🛠️ FIX: Redirigimos al temario del curso exacto usando el slug
         return redirect()->route('student.course.sections', [
             'course' => $this->quiz->course->slug
         ]);

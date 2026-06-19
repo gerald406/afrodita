@@ -6,16 +6,16 @@ use App\Models\Course;
 use App\Models\GeneralSetting;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
-use Livewire\Attributes\Computed; // 👈 NUEVO
-use Carbon\Carbon;                // 👈 NUEVO
+use Livewire\Attributes\Computed;
+use Carbon\Carbon;
 
 class CourseSections extends Component
 {
     public Course $course;
 
-    public int $loadedCount  = 2;
+    public int $loadedCount   = 2;
     public int $totalSections = 0;
-    public bool $hasMore     = false;
+    public bool $hasMore      = false;
 
     public function mount(Course $course)
     {
@@ -66,7 +66,7 @@ class CourseSections extends Component
     public function courseQuizzes()
     {
         return $this->course->quizzes()
-            ->where('status', '!=', 'archived') // Ocultar archivados
+            ->where('status', 'published') // 🛠️ FIX: Solo exámenes publicados
             ->with(['attempts' => function ($query) {
                 // Eager loading: Traer solo los intentos del alumno actual
                 $query->where('user_id', Auth::id())->latest();
@@ -81,8 +81,8 @@ class CourseSections extends Component
                 $bestAttempt = $completedAttempts->sortByDesc('score_obtained')->first();
                 $lastAttempt = $quiz->attempts->first(); // Puede ser in_progress
 
-                // 1. Lógica por defecto
-                $isAvailable = $quiz->status === 'published';
+            // 1. Lógica por defecto (Ya es true porque filtramos por 'published' en SQL)
+            $isAvailable = true;
                 $availabilityMessage = '';
 
                 // 2. Validación de Fechas
@@ -109,34 +109,14 @@ class CourseSections extends Component
                     'passing_score'        => $quiz->passing_score,
                     'max_attempts'         => $quiz->max_attempts,
                     'is_available'         => $isAvailable,
-                    'availability_message' => $availabilityMessage,
-                    'attempts_count'       => $attemptsCount,
+                'availabilityMessage'  => $availabilityMessage, // Corregido camelCase si lo usas así en blade
+                'availability_message' => $availabilityMessage, // Mantenemos snake_case por compatibilidad
+                'attempts_count'       => $attemptsCount,
                     'best_attempt'         => $bestAttempt,
                     'last_attempt'         => $lastAttempt,
                 ];
             });
     }
-
-    /* public function render()
-    {
-        $sections = $this->course
-            ->sections()
-            ->with('contents')
-            ->reorder('sort_order', 'desc')
-            ->take($this->loadedCount)
-            ->get()
-            ->each(function ($section) {
-                $section->contents->each(function ($content) {
-                    if ($content->slot === 'video' && $content->video_iframe) {
-                        $content->thumbnail = $this->getYoutubeThumbnail($content->video_iframe);
-                    }
-                });
-            });
-
-        return view('livewire.student.course-sections', [
-            'sections' => $sections,
-        ])->layout('layouts.classroom');
-    } */
 
     public function render()
     {
@@ -155,10 +135,10 @@ class CourseSections extends Component
                 });
             });
 
-        // ⚡ 2. OBTENCIÓN DIRECTA Y SEGURA DE EXÁMENES (Evita fallos de relación y Livewire magic)
+        // ⚡ 2. OBTENCIÓN DIRECTA Y SEGURA DE EXÁMENES
         $now = \Carbon\Carbon::now();
         $quizzes = \App\Models\Quiz::where('course_id', $this->course->id)
-            ->where('status', '!=', 'archived') // Muestra publicados ('published') y en prueba ('draft')
+            ->where('status', 'published') // 🛠️ FIX: Solo muestra publicados. Oculta borradores.
             ->latest()
             ->with(['attempts' => function ($query) {
                 // Traer solo intentos del alumno actual para evitar N+1 queries
@@ -171,7 +151,8 @@ class CourseSections extends Component
                 $bestAttempt = $completedAttempts->sortByDesc('score_obtained')->first();
                 $lastAttempt = $quiz->attempts->first();
 
-                $isAvailable = $quiz->status === 'published';
+            // Como ya filtramos por 'published', arranca en true
+            $isAvailable = true;
                 $availabilityMessage = '';
 
                 // Validación de Fechas
@@ -203,7 +184,6 @@ class CourseSections extends Component
                     'last_attempt'         => $lastAttempt,
                 ];
             });
-        // dd($quizzes);
 
         // 3. Pasamos las variables explícitamente a la vista vía compact()
         return view('livewire.student.course-sections', compact('sections', 'quizzes'))

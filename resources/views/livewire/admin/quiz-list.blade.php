@@ -30,7 +30,7 @@
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4">
                                     <div class="text-sm font-bold text-gray-900">{{ $quiz->title }}</div>
-                                    <div class="text-xs text-gray-500">{{ $quiz->duration_minutes }} min | {{ $quiz->passing_score }} pts para aprobar</div>
+                                    <div class="text-xs text-gray-500">{{ $quiz->duration_minutes }} min | {{ $quiz->passing_score }} % para aprobar</div>
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">
